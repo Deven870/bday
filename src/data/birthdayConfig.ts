@@ -47,8 +47,8 @@ I love you, bro, more than words could ever describe. Here's to growing old toge
   },
   audio: {
     birthday: {
-      label: 'Anjaana Anjaani Ki Kahani',
-      src: encodeURI("/Anjaana Anjaani Ki Kahani -Video Song _ Nikhil D'souza,Monali Thakur _ Ranbir Kapoor,Priyanka Chopra [RT84gEAXhFY].mp3"),
+      label: 'Tumse Hi Tumse',
+      src: encodeURI('/Tumse Hi Tumse [EJLkVYqcebY].mp3'),
     },
     ambient: {
       label: 'Tumse Hi Tumse',

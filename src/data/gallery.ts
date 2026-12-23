@@ -31,6 +31,8 @@ const galleryFiles = [
   'WhatsApp Image 2026-12-22 at 22.14.08 (1).jpeg',
   'WhatsApp Image 2026-12-22 at 22.14.08.jpeg',
   'WhatsApp Image 2026-12-22 at 22.14.09.jpeg',
+  'WhatsApp Image 2026-12-23 at 18.32.03 (1).jpeg',
+  'WhatsApp Image 2026-12-23 at 18.32.03.jpeg',
 ]
 
 export const galleryPhotos = galleryFiles.map((file) => ({

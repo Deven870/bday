@@ -181,7 +181,7 @@ function App() {
 
     const audio = audioRef.current
     if (!audio) return
-    audio.currentTime = 0
+    audio.currentTime = 46
     audio.volume = 0.7
 
     void audio.play().catch((error: unknown) => {
@@ -252,7 +252,7 @@ function App() {
   const resetJourney = () => {
     if (pinTimerRef.current !== null) window.clearTimeout(pinTimerRef.current)
     audioRef.current?.pause()
-    if (audioRef.current) audioRef.current.currentTime = 0
+    if (audioRef.current) audioRef.current.currentTime = 46
     setAudioPlaying(false)
     setActiveScreen('entrance')
     setUnlocked(false)
@@ -344,6 +344,7 @@ function App() {
 
     if (audio.paused) {
       try {
+        if (audio.currentTime === 0) audio.currentTime = 46
         await audio.play()
       } catch {
         setAudioPlaying(false)
@@ -792,6 +793,9 @@ function App() {
         className="audio-engine"
         src={currentAudio.src}
         preload="none"
+        onLoadedMetadata={(event) => {
+          if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = 46
+        }}
         onPlay={() => setAudioPlaying(true)}
         onPause={() => setAudioPlaying(false)}
         onEnded={() => setAudioPlaying(false)}
