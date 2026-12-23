@@ -1,91 +1,74 @@
-# AnimeVerse birthday surprise
+# AnimeVerse
 
-A responsive birthday scrapbook inspired by the supplied AnimeVerse reference. The existing project remains a Vite + React + TypeScript app; the experience is presented as linked cards with the established purple/pink birthday atmosphere.
+AnimeVerse is a sequential, single-screen birthday story built on Vite, React, and TypeScript. It reuses the site's purple/pink identity, personal photos, audio, effects, and supplied character art; it does not display a dashboard or a grid of birthday sections.
 
-## Run locally (Windows)
+## Run locally
 
-```powershell
-Set-Location 'C:\Users\DEVENDER\OneDrive\Desktop\bday\bday'
-npm install
+Requirements: Node.js 20.19+ or 22.12+ and npm 10+.
+
+From Windows CMD:
+
+```cmd
+cd /d C:\Users\DEVENDER\OneDrive\Desktop\bday\bday
+npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. Verify production output with:
+If Node is managed by `fnm`, activate it in CMD before running these commands:
 
-```powershell
+```cmd
+for /f "tokens=*" %i in ('fnm env --shell cmd') do @call %i
+fnm use lts-latest
+```
+
+Open the localhost URL printed by Vite. Validate the project with:
+
+```cmd
+npm run check:assets
 npm run build
 npm run lint
 ```
 
-Requires Node.js 20.19+ or 22.12+ and npm 10+.
+`npm run start` serves the production build on `PORT` when set, or port 4173 otherwise. Run `npm run build` first.
 
-## Personal photos
+## Render deployment
 
-The 32 supplied JPEGs in `public/gallery/` are included in `src/data/gallery.ts`. The gallery shows three at a time; the gallery arrows cycle through every image. Selecting a photo opens the full-size image without cropping, with previous/next buttons, keyboard arrows, Escape-to-close, and touch swipes.
+`vite.config.ts` allows `bday-10ky.onrender.com` for both the development server and Vite Preview, while preserving the previous preview hostnames. For a Render web service using this repository, use `npm run build` as the build command and `npm run start` as the start command. Render redeploys after the change is pushed to the connected repository branch.
 
-Photo captions are intentionally editable placeholders because the supplied filenames do not describe the memories. Edit the `caption` property generated in `src/data/gallery.ts` when you are ready to add your own wording.
+## Story flow
 
-## Supplied anime asset pack
+The app renders one active experience at a time:
 
-Original effects are loaded from `public/Anime_Birthday_Assets_Pack/Anime_Birthday_Assets_Pack/`:
+1. Entrance
+2. Birthday date PIN
+3. Gojo birthday reveal
+4. YES/NO game
+5. Anime character selector
+6. Birthday celebration
+7. Personal photo gallery
+8. Voice notes and music
+9. Personal letter
+10. Final surprise
 
-- `07_Custom_Effects/confetti_overlay.gif`
-- `07_Custom_Effects/sparkles_overlay.gif`
-- `07_Custom_Effects/four_leaf_clover.svg`
-- `07_Custom_Effects/heart.svg`
-- `07_Custom_Effects/magic_star.svg`
-- `07_Custom_Effects/speech_bubble.svg`
+Continue/Back controls and a Home/reset button navigate without reloading. The PIN screen cannot be skipped through the normal controls. Refreshing restarts at the entrance and requires the PIN again.
 
-The motion classes in `src/App.css` reuse the supplied website animation patterns (float, bob, glow, shake, and wink), with reduced-motion support.
+## Personal content and available media
 
-The character folders contain `SOURCE_LINKS.txt`, not character images or GIFs. There are currently no character artwork files in the project. The site keeps the existing placeholders and uses a manifest-backed media component so approved artwork can replace them without changing the card layout.
+- All 32 personal JPEGs in `public/gallery/` remain mapped by `src/data/gallery.ts`. Captions stay editable placeholders because the supplied filenames do not describe the memories. Photos use `object-fit: contain`; the viewer supports previous/next, keyboard, and touch navigation.
+- Both original MP3 tracks remain in `public/`. The audio element remains mounted while navigating, with play/pause, seeking, time, track selection, and volume controls. Audio never autoplays. No personal voice recordings were supplied, and the Voice Notes screen says so.
+- The supplied confetti GIF and star/clover/heart effects are reused.
+- Anime Universe now has four duo cards, each with two supplied GIFs: Shinchan/Baymax, Asta/Gojo-Geto, Nezuko/Zenitsu, and Denki Kaminari/Taro Sakamoto. Selecting a character in a card shows their birthday message. Yuno, Noelle, Levi, Isagi, Bachira, Nagi, and Ichigo remain available as message-only choices because matching animated art was not supplied.
+- The Final Surprise shows the supplied Baymax GIF and the added `rihitk.gif` silhouette alongside the existing birthday message and controls.
+- The Gojo GIF contains both Gojo Satoru and Suguru Geto; its alt text describes both. The Levi GIF is a single frame, so Levi is not presented as an animated GIF. `friends.gif` is retained but not displayed because it shows live-action people rather than anime characters.
+- All 14 files in `src/data/anime/` are retained. The character artwork and card mappings use supplied local files only; no external character art is fetched at runtime.
+- The asset pack's source links are discovery links and do not establish redistribution permission. The pack README and each platform's current terms apply.
 
-### Character media slots
+## Birthday-specific configuration
 
-Place authorized media in `public/assets/characters/animations/` or `public/assets/characters/illustrations/`, then set that character's `src` in `src/data/characterAssets.ts` to the matching public URL. For example, the recommended animated Asta path is `/assets/characters/animations/asta-sword.webp`. Set `motion` to `css-idle` only for a still illustration; GIF/animated WebP files use their own native frames.
+`src/data/birthdayConfig.ts` contains the greetings, game messages, letter copy/signature, celebration/final text, blank recipient/date fields, PIN, and audio labels/paths. `src/data/pinValidation.ts` validates the four-digit PIN separately from the UI. `src/data/gallery.ts` contains the editable captions; `src/data/characterAssets.ts` maps available character media and explicitly leaves missing art unconfigured.
 
-Recommended asset specification for each individual character:
+The PIN is `2412`, as requested, but it is bundled into client-side JavaScript. This is only a friendly interaction gate—not authentication or access control. Do not rely on it to protect the personal photos or audio; those files are publicly requestable if the site is deployed publicly.
 
-- Transparent animated WebP (preferred) or GIF; use a transparent PNG for still art.
-- 640 × 800 pixels (portrait 4:5), with the full character inside the canvas and no baked-in background.
-- Keep each animated file at or below 2 MB for mobile loading; use a short seamless loop without audio.
-- The site uses `object-fit: contain`, lazy loading, and a visible error message if a configured file is missing.
+## Project map
 
-| Character | Recommended animated filename |
-| --- | --- |
-| Shinchan | `shinchan-dance.webp` |
-| Asta | `asta-sword.webp` |
-| Yuno | `yuno-wind.webp` |
-| Noelle | `noelle-water.webp` |
-| Captain Levi | `levi-cleaning.webp` |
-| Isagi | `isagi-celebration.webp` |
-| Bachira | `bachira-bounce.webp` |
-| Nagi | `nagi-idle.webp` |
-| Ichigo | `ichigo-entrance.webp` |
-| Baymax | `baymax-hug.webp` |
-
-These are recommended delivery dimensions, not properties of the absent source files. A licensed still can instead be placed in `illustrations/` as a transparent PNG and its `src` configured in the manifest.
-
-### Character source and reuse notes
-
-The supplied source-link catalog points to a GIPHY Shinchan collection and Tenor pages for Asta, Levi, Blue Lock, Ichigo, and Baymax. These are discovery/share pages, not proof that the underlying character art may be downloaded, re-hosted, or redistributed. The pack itself warns that a GIF being viewable does not grant those rights. The GIPHY [User Terms](https://support.giphy.com/hc/en-us/articles/360020027752-GIPHY-User-Terms-of-Service) and [Tenor Terms](https://tenor.com/legal-terms) govern use of their services; obtain rights-holder permission for files hosted with this site, or use an official embed/API only if its current terms authorize your intended use. No permitted direct downloads were confirmed for the supplied character links.
-
-The pack has no Yuno or Noelle source link. Obtain their artwork from a rights-holder-approved source or provide licensed files; do not substitute unrelated characters.
-
-## Personal media still to provide
-
-- Voice-note recordings: `public/assets/audio/voice-notes/`
-- Personal birthday-letter wording and signature: in `src/App.tsx`, `initialLetter`
-- Birthday date: shown as pending in the Date Pin card
-- Character artwork/animations: `public/assets/characters/`
-
-The Music card plays the two MP3s already in `public/`. Audio does not autoplay; the top sound controls and the player require visitor interaction.
-
-## Project files
-
-- `src/App.tsx`: page cards, navigation, photo lightbox, Yes/No, Black Clover interaction, and audio.
-- `src/App.css`: responsive layout and the reference-matched visual styling.
-- `src/data/gallery.ts`: all personal photo paths and editable placeholder captions.
-- `src/data/characterAssets.ts`: character asset paths, accessibility text, and motion settings.
-- `public/Anime_Birthday_Assets_Pack/`: supplied original effects and character source-link catalog.
-- `public/gallery/`: supplied personal photographs.
+See [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md) for the code and asset layout and [CLEANUP_REPORT.md](./CLEANUP_REPORT.md) for the audit, sequential-flow implementation, and validation status.
