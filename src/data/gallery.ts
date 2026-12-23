@@ -33,7 +33,7 @@ const galleryFiles = [
   'WhatsApp Image 2026-12-22 at 22.14.09.jpeg',
 ]
 
-export const galleryPhotos = galleryFiles.map((file, index) => ({
+export const galleryPhotos = galleryFiles.map((file) => ({
   src: `/gallery/${encodeURIComponent(file)}`,
   alt: `Personal gallery photo }`,
   caption: `Memory which forever remains`,
