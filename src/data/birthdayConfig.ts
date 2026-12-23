@@ -39,20 +39,20 @@ No matter how life changes, how old we grow, or how far apart we are, you'll alw
 I love you, bro, more than words could ever describe. Here's to growing old together and never outgrowing our friendship.
 
 *Happy Birthday, my forever person! 🫶🏻*`,
-    signature: 'YOUR SIGNATURE GOES HERE',
+    
   },
-  finalMessage: 'May all your birthday wishes come true...',
+  finalMessage: 'May all your birthday wishes come true... AND have a blast of happiness and joy on your special day! 🎉🎂  wishes from your little devilbro',
   date: {
-    fallbackLabel: 'ADD YOUR DATE',
+    fallbackLabel: '24 DEC ',
   },
   audio: {
     birthday: {
       label: 'Birthday soundtrack',
-      src: encodeURI('/Jaane Kyun Dostana Original Motion Picturetrack 320 Kbps.mp3'),
+      src: encodeURI("/'Tumse Hi Tumse' (Full Song) _ Anjaana Anjaani _ Feat. Ranbir Kapoor, Priyanka Chopra [KWCLOpaZeLc].mp3"),
     },
     ambient: {
       label: 'Ambient birthday music',
-      src: encodeURI('/Bruno_Mar_-_Count_On_Me_(mp3.pm).mp3'),
+      src: encodeURI("/Anjaana Anjaani Ki Kahani -Video Song _ Nikhil D'souza,Monali Thakur _ Ranbir Kapoor,Priyanka Chopra [RT84gEAXhFY].mp3"),
     },
   },
 } as const
