@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime Birthday Effects Preview</title><link rel="stylesheet" href="anime-birthday-animations.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#42206b,#120d27 65%);color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+.card{width:min(420px,100%);padding:28px 22px;border:1px solid #a66bdb;border-radius:28px;background:#21163dcc;box-shadow:0 0 45px #a43d9c55;text-align:center;position:relative;overflow:hidden}
+h1{font-size:clamp(2rem,9vw,3rem);margin:12px 0;color:#ff9bd1;text-shadow:0 0 20px #f45dbb}
+p{color:#f3dff5}.decor{width:90px;position:absolute;opacity:.9}.one{top:14px;left:12px}.two{right:12px;bottom:12px}
+button{border:0;border-radius:99px;padding:14px 22px;background:#ff4d9b;color:white;font-weight:800;font-size:1rem;box-shadow:0 0 22px #ff4d9b66}
+.confetti{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.8}
+</style></head><body><main class="card">
+<img class="confetti" src="../07_Custom_Effects/confetti_overlay.gif" alt="">
+<img class="decor one float" src="../07_Custom_Effects/four_leaf_clover.svg" alt="">
+<img class="decor two pulse-glow" src="../07_Custom_Effects/heart.svg" alt="">
+<div style="font-size:3rem" class="bob">🎂</div><h1>HEY YOU!!</h1>
+<p>Your anime birthday surprise is loading...</p><button onclick="this.textContent='SURPRISE UNLOCKED ❤️';this.classList.add('shake')">OPEN YOUR GIFT</button>
+</main></body></html>

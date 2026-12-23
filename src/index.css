@@ -1,31 +1,28 @@
 @import 'tailwindcss';
-
-:root {
-  font-family: 'DM Mono', monospace;
-  line-height: 1.5;
-  font-weight: 400;
-  color: #202b55;
-  background-color: #eef2ff;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@import './styles/design-tokens.css';
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  background: #eef2ff;
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--color-night);
   scroll-behavior: smooth;
 }
 
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #eef2ff;
+  margin: 0;
+  color: var(--color-cream);
+  background: var(--color-night);
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -35,26 +32,30 @@ select {
   font: inherit;
 }
 
-button {
-  cursor: pointer;
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
-img {
-  max-width: 100%;
+a {
+  color: inherit;
+}
+
+img,
+svg {
   display: block;
+}
+
+::selection {
+  color: var(--color-night);
+  background: var(--color-petal);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-starlight);
+  outline-offset: 4px;
 }
 
 #root {
   min-height: 100vh;
-}
-
-.text-pink {
-  color: #c94961;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin: 0;
 }

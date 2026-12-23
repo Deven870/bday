@@ -1,0 +1,17 @@
+
+/* Anime Birthday Website - reusable motion effects */
+.float { animation: float 3s ease-in-out infinite; }
+.bob { animation: bob 1.8s ease-in-out infinite; }
+.pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+.spin-slow { animation: spin 12s linear infinite; }
+.shake { animation: shake .45s ease-in-out; }
+.wink { animation: wink 3.8s infinite; transform-origin: center; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes bob { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
+@keyframes pulseGlow { 0%,100%{filter:drop-shadow(0 0 4px #ff6ac6)} 50%{filter:drop-shadow(0 0 18px #b56cff)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+@keyframes wink { 0%,8%,100%{transform:scaleY(1)} 4%{transform:scaleY(.08)} }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+}

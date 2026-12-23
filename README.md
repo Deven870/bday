@@ -1,203 +1,91 @@
-# Birthday Scrapbook Website
+# AnimeVerse birthday surprise
 
-An interactive romantic birthday microsite built with React, TypeScript, Vite, Framer Motion, and Lucide icons. The experience is designed as a handmade scrapbook: cream paper cards, navy outlines, periwinkle and pink accents, handwritten labels, gift interactions, memories, music, and animated heart popups.
+A responsive birthday scrapbook inspired by the supplied AnimeVerse reference. The existing project remains a Vite + React + TypeScript app; the experience is presented as linked cards with the established purple/pink birthday atmosphere.
 
-## Current Experience
+## Run locally (Windows)
 
-The app currently includes:
-
-1. Welcome screen with a personal birthday introduction.
-2. PIN-protected entry screen.
-3. Acceptance feature with `Yes, always` and playful `No` interaction.
-4. Birthday cake with clickable candles and wish confirmation.
-5. Memory photo gallery.
-6. Relationship timeline.
-7. Click-to-open birthday letter.
-8. Optional voice-message player.
-9. “Our song” music player with a vinyl-style artwork animation.
-10. Final birthday celebration screen with animated hearts/confetti.
-11. Swipe navigation on touch devices.
-12. Responsive scrapbook styling with paper shadows, doodles, buttons, stickers, and heart popups.
-
-The screen indexes are continuous from `0` through `10`, so button and swipe navigation follow the same start-to-finish order without blank pages.
-
-The current order is:
-
-```text
-0 Welcome
-1 PIN unlock
-2 Acceptance
-3 Birthday cake
-4 Memory gallery
-5 Relationship timeline
-6 Love letter
-7 Voice message
-8 Our song
-10 Final celebration
-```
-
-## Requirements
-
-- Node.js 20 or newer
-- npm 10 or newer
-
-Check installed versions:
-
-```bash
-node --version
-npm --version
-```
-
-## Installation
-
-```bash
+```powershell
+Set-Location 'C:\Users\DEVENDER\OneDrive\Desktop\bday\bday'
 npm install
-```
-
-## Run The Website
-
-Start the Vite development server:
-
-```bash
 npm run dev
 ```
 
-Open the local URL printed in the terminal. Vite may use `http://localhost:5173` or another available port.
+Open the localhost URL printed by Vite. Verify production output with:
 
-## Available Commands
-
-```bash
-npm run dev      # Start the development server
-npm run build    # Type-check and create a production build
-npm run lint     # Check the source code with Oxlint
-npm run preview  # Preview the production build
-```
-
-## Personalization
-
-Most personal content lives in the `birthdayConfig` object near the top of [src/App.tsx](src/App.tsx).
-
-```ts
-const birthdayConfig = {
-	personName: 'Mummy ji',
-	birthdayDate: '01/10',
-	pin: '0110',
-	greeting: 'I made something special for you...',
-	letter: 'Your personal birthday letter...',
-	music: '/audio/our-song.mp3',
-	backgroundMusic: '/your-background-file.mp3',
-	voiceMessage: '/audio/voice-message.mp3',
-}
-```
-
-Change these values:
-
-- `personName`: name shown throughout the experience.
-- `birthdayDate`: birthday label and reference date.
-- `pin`: secret PIN used on the unlock screen.
-- `greeting`: opening message. The current welcome screen has its own visible copy, so update that JSX too if you want this field displayed there.
-- `letter`: full birthday letter shown after opening the envelope.
-- `backgroundMusic`: looping music that starts after the PIN card opens and stops at the final celebration screen.
-- `photos`: gallery image URL, caption, and date entries.
-- `memories`: memory data available for future/extended memory sections.
-- `timeline`: relationship timeline entries.
-
-## Adding Songs And Audio
-
-Create this folder:
-
-```text
-public/audio/
-```
-
-Place your files there, for example:
-
-```text
-public/audio/our-song.mp3
-public/audio/voice-message.mp3
-```
-
-Reference files from `src/App.tsx` with a root-relative public path:
-
-```ts
-music: '/audio/our-song.mp3',
-voiceMessage: '/audio/voice-message.mp3',
-```
-
-Do not use `./audio/...` in the config. Files inside `public` are served from the website root, so `public/audio/our-song.mp3` becomes `/audio/our-song.mp3` in the browser.
-
-Supported browser-friendly formats include `.mp3`, `.ogg`, and `.wav`. MP3 is the safest choice for sharing across phones and browsers.
-
-### Current Audio Behavior
-
-- `music` controls the “Our song” player on the music screen.
-- `voiceMessage` controls the optional voice-message player.
-- The top-right sound button currently controls the `music` audio element.
-- If `music` is empty, the player remains visible but there is no audio file to play.
-- Browsers may block autoplay until the visitor interacts with the page. This is normal browser behavior.
-
-## Adding Background Music
-
-Background music is configured separately from “Our song”. The current project file is stored directly in `public/`:
-
-```text
-public/Jaane Kyun Dostana Original Motion Picturetrack 320 Kbps.mp3
-```
-
-It is configured in `src/App.tsx` like this:
-
-```ts
-backgroundMusic: '/Jaane Kyun Dostana Original Motion Picturetrack 320 Kbps.mp3',
-```
-
-The track starts after the correct PIN is entered, continues through the scrapbook cards, loops while needed, and stops before the final celebration screen. It uses a separate audio element, so it does not replace the “Our song” player. Playback begins from the PIN button interaction because mobile browsers commonly block autoplay without a user gesture.
-
-## Adding Photos
-
-You can use remote image URLs as the current config does. For local images, place them in `public/photos/`:
-
-```text
-public/photos/first-date.jpg
-public/photos/getaway.jpg
-public/photos/us-now.jpg
-```
-
-Then reference them like this:
-
-```ts
-photos: [
-	{
-		image: '/photos/first-date.jpg',
-		caption: 'Our first little adventure.',
-		date: 'June 2023',
-	},
-]
-```
-
-## Main Files
-
-- [src/App.tsx](src/App.tsx): screen flow, configuration, interactions, audio elements, PIN logic, and content.
-- [src/App.css](src/App.css): scrapbook layout, colors, cards, buttons, animations, cake, gift, vinyl, and heart popups.
-- [src/index.css](src/index.css): global document defaults and base typography.
-- [public/](public/): static files such as local audio and photos.
-- [package.json](package.json): scripts and dependencies.
-
-## Useful Next Additions
-
-- Add a real background-music field and separate ambient audio control.
-- Replace remote Unsplash images with personal photos in `public/photos/`.
-- Add generated sticker assets in `public/assets/` for the blob characters, flowers, letters, and gifts.
-- Add a pause/stop control for background audio.
-- Add a shareable final memory gallery or downloadable birthday card.
-- Move screen numbers to named route constants so future screens are easier to add without skipped indexes.
-
-## Validation
-
-Run both checks before sharing the link:
-
-```bash
+```powershell
 npm run build
 npm run lint
 ```
 
+Requires Node.js 20.19+ or 22.12+ and npm 10+.
 
+## Personal photos
+
+The 32 supplied JPEGs in `public/gallery/` are included in `src/data/gallery.ts`. The gallery shows three at a time; the gallery arrows cycle through every image. Selecting a photo opens the full-size image without cropping, with previous/next buttons, keyboard arrows, Escape-to-close, and touch swipes.
+
+Photo captions are intentionally editable placeholders because the supplied filenames do not describe the memories. Edit the `caption` property generated in `src/data/gallery.ts` when you are ready to add your own wording.
+
+## Supplied anime asset pack
+
+Original effects are loaded from `public/Anime_Birthday_Assets_Pack/Anime_Birthday_Assets_Pack/`:
+
+- `07_Custom_Effects/confetti_overlay.gif`
+- `07_Custom_Effects/sparkles_overlay.gif`
+- `07_Custom_Effects/four_leaf_clover.svg`
+- `07_Custom_Effects/heart.svg`
+- `07_Custom_Effects/magic_star.svg`
+- `07_Custom_Effects/speech_bubble.svg`
+
+The motion classes in `src/App.css` reuse the supplied website animation patterns (float, bob, glow, shake, and wink), with reduced-motion support.
+
+The character folders contain `SOURCE_LINKS.txt`, not character images or GIFs. There are currently no character artwork files in the project. The site keeps the existing placeholders and uses a manifest-backed media component so approved artwork can replace them without changing the card layout.
+
+### Character media slots
+
+Place authorized media in `public/assets/characters/animations/` or `public/assets/characters/illustrations/`, then set that character's `src` in `src/data/characterAssets.ts` to the matching public URL. For example, the recommended animated Asta path is `/assets/characters/animations/asta-sword.webp`. Set `motion` to `css-idle` only for a still illustration; GIF/animated WebP files use their own native frames.
+
+Recommended asset specification for each individual character:
+
+- Transparent animated WebP (preferred) or GIF; use a transparent PNG for still art.
+- 640 × 800 pixels (portrait 4:5), with the full character inside the canvas and no baked-in background.
+- Keep each animated file at or below 2 MB for mobile loading; use a short seamless loop without audio.
+- The site uses `object-fit: contain`, lazy loading, and a visible error message if a configured file is missing.
+
+| Character | Recommended animated filename |
+| --- | --- |
+| Shinchan | `shinchan-dance.webp` |
+| Asta | `asta-sword.webp` |
+| Yuno | `yuno-wind.webp` |
+| Noelle | `noelle-water.webp` |
+| Captain Levi | `levi-cleaning.webp` |
+| Isagi | `isagi-celebration.webp` |
+| Bachira | `bachira-bounce.webp` |
+| Nagi | `nagi-idle.webp` |
+| Ichigo | `ichigo-entrance.webp` |
+| Baymax | `baymax-hug.webp` |
+
+These are recommended delivery dimensions, not properties of the absent source files. A licensed still can instead be placed in `illustrations/` as a transparent PNG and its `src` configured in the manifest.
+
+### Character source and reuse notes
+
+The supplied source-link catalog points to a GIPHY Shinchan collection and Tenor pages for Asta, Levi, Blue Lock, Ichigo, and Baymax. These are discovery/share pages, not proof that the underlying character art may be downloaded, re-hosted, or redistributed. The pack itself warns that a GIF being viewable does not grant those rights. The GIPHY [User Terms](https://support.giphy.com/hc/en-us/articles/360020027752-GIPHY-User-Terms-of-Service) and [Tenor Terms](https://tenor.com/legal-terms) govern use of their services; obtain rights-holder permission for files hosted with this site, or use an official embed/API only if its current terms authorize your intended use. No permitted direct downloads were confirmed for the supplied character links.
+
+The pack has no Yuno or Noelle source link. Obtain their artwork from a rights-holder-approved source or provide licensed files; do not substitute unrelated characters.
+
+## Personal media still to provide
+
+- Voice-note recordings: `public/assets/audio/voice-notes/`
+- Personal birthday-letter wording and signature: in `src/App.tsx`, `initialLetter`
+- Birthday date: shown as pending in the Date Pin card
+- Character artwork/animations: `public/assets/characters/`
+
+The Music card plays the two MP3s already in `public/`. Audio does not autoplay; the top sound controls and the player require visitor interaction.
+
+## Project files
+
+- `src/App.tsx`: page cards, navigation, photo lightbox, Yes/No, Black Clover interaction, and audio.
+- `src/App.css`: responsive layout and the reference-matched visual styling.
+- `src/data/gallery.ts`: all personal photo paths and editable placeholder captions.
+- `src/data/characterAssets.ts`: character asset paths, accessibility text, and motion settings.
+- `public/Anime_Birthday_Assets_Pack/`: supplied original effects and character source-link catalog.
+- `public/gallery/`: supplied personal photographs.

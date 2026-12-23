@@ -1,0 +1,23 @@
+:root {
+  color-scheme: dark;
+  --color-night: #171129;
+  --color-night-soft: #211a37;
+  --color-berry: #ff526f;
+  --color-petal: #ffabb9;
+  --color-dream: #c4b1ff;
+  --color-cream: #fff3e4;
+  --color-starlight: #ffd878;
+  --color-muted: #b7adc9;
+  --color-line: rgb(255 243 228 / 16%);
+  --font-display: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --font-body: 'Segoe UI', Arial, sans-serif;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --radius-card: 1.35rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1.2rem 3.5rem rgb(0 0 0 / 22%);
+  --content-width: 72rem;
+}

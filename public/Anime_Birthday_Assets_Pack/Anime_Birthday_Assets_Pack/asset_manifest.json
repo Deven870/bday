@@ -1,0 +1,76 @@
+{
+  "pack": "Anime Birthday Website Assets Starter Pack",
+  "character_media": "source links only; not redistributed in this ZIP",
+  "custom_assets": [
+    "07_Custom_Effects/confetti_overlay.gif",
+    "07_Custom_Effects/sparkles_overlay.gif",
+    "07_Custom_Effects/heart.svg",
+    "07_Custom_Effects/four_leaf_clover.svg",
+    "07_Custom_Effects/magic_star.svg",
+    "07_Custom_Effects/speech_bubble.svg",
+    "10_Website_UI/anime-birthday-animations.css",
+    "10_Website_UI/preview.html"
+  ],
+  "character_sources": {
+    "01_Shinchan": [
+      {
+        "label": "Official Shin chan GIF collection (GIPHY)",
+        "url": "https://giphy.com/Shinchan"
+      }
+    ],
+    "02_Levi_AOT": [
+      {
+        "label": "Captain Levi GIF example (Tenor)",
+        "url": "https://tenor.com/view/levi-anime-attack-on-titan-attack-on-titan-levi-captain-levi-gif-21330564"
+      },
+      {
+        "label": "Captain Levi / AOT GIF example (Tenor)",
+        "url": "https://tenor.com/view/attack-on-titan-shingeki-no-kyojin-aot-anime-captain-levi-gif-17599933"
+      }
+    ],
+    "03_Black_Clover": [
+      {
+        "label": "Asta GIF example (Tenor)",
+        "url": "https://tenor.com/view/black-clover-asta-gif-8132205130525556855"
+      },
+      {
+        "label": "Asta GIF example (Tenor)",
+        "url": "https://tenor.com/view/black-clover-asta-anime-gif-14913790"
+      }
+    ],
+    "04_Blue_Lock": [
+      {
+        "label": "Bachira + Isagi GIF (Tenor)",
+        "url": "https://tenor.com/view/bachira-isagi-meguru-yoichi-blue-lock-gif-27311999"
+      },
+      {
+        "label": "Bachira GIF (Tenor)",
+        "url": "https://tenor.com/view/blue-lock-bachira-meguru-isagi-yoichi-gif-26938782"
+      },
+      {
+        "label": "Nagi + Bachira GIF (Tenor)",
+        "url": "https://tenor.com/view/blue-lock-nagi-bachira-seishiro-nagi-gif-11986526566821469508"
+      }
+    ],
+    "05_Bleach": [
+      {
+        "label": "Ichigo GIF (Tenor)",
+        "url": "https://tenor.com/view/ichigo-bleach-gif-5840672"
+      },
+      {
+        "label": "Ichigo Getsuga Tensho GIF (Tenor)",
+        "url": "https://tenor.com/view/bleach-ichigo-getsuga-tenshou-gif-13318107"
+      }
+    ],
+    "06_Baymax": [
+      {
+        "label": "Official Baymax GIF collection (Tenor)",
+        "url": "https://tenor.com/official/baymax"
+      },
+      {
+        "label": "Baymax hug GIF (Tenor)",
+        "url": "https://tenor.com/view/hug-baymax-cuddle-comfort-%E6%8B%A5%E6%8A%B1-gif-24285955"
+      }
+    ]
+  }
+}

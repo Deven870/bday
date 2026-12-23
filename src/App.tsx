@@ -1,1050 +1,758 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { jsPDF } from 'jspdf'
 import {
+  ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Gift,
   Heart,
-  Mic,
-  Pause,
+  Mail,
+  Music2,
   Play,
+  Sparkles,
+  Sword,
   Volume2,
-  VolumeX
+  VolumeX,
+  Wind,
+  Droplets,
+  X,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
+import { characterAssets, type CharacterAssetId } from './data/characterAssets'
+import { galleryPhotos } from './data/gallery'
 import './App.css'
-import blowReactionImage from './assets/2.jpeg'
-import rejectionImage from './assets/21.jpeg'
 
+const effects = '/Anime_Birthday_Assets_Pack/Anime_Birthday_Assets_Pack/07_Custom_Effects'
+const birthdayTrack = encodeURI('/Jaane Kyun Dostana Original Motion Picturetrack 320 Kbps.mp3')
+const ambientTrack = encodeURI('/Bruno_Mar_-_Count_On_Me_(mp3.pm).mp3')
 
-import songArtwork from './assets/IMG20241123213610.jpg'
-type BirthdayConfig = {
-  personName: string
-  birthdayDate: string
-  pin: string
-  greeting: string
-  letter: string
-  music: string
-  backgroundMusic: string
-  voiceMessage: string
-  photos: Array<{ image: string; caption: string; date: string }>
-  memories: Array<{ title: string; description: string; image: string }>
+const navigation = [
+  { label: 'Home', id: 'home', icon: Heart },
+  { label: 'Memories', id: 'memories', icon: Sparkles },
+  { label: 'Surprise', id: 'surprise', icon: Gift },
+  { label: 'Letter', id: 'letter', icon: Mail },
+  { label: 'Music', id: 'music', icon: Music2 },
+]
+
+const noMessages = [
+  'Wait, you have to see this one! 😤',
+  'The squad has already prepared the surprise...',
+  'Okay, last chance to say YES? 🥺',
+]
+
+const squadGreetings = {
+  asta: { name: 'Asta', line: 'No giving up! This birthday is going to be legendary!', icon: Sword },
+  yuno: { name: 'Yuno', line: 'May your next year soar higher than the wind.', icon: Wind },
+  noelle: { name: 'Noelle', line: 'A tidal wave of birthday wishes, coming right up.', icon: Droplets },
 }
 
-const birthdayConfig: BirthdayConfig = {
-  personName: 'Mumma',
-  birthdayDate: '01/10',
-  pin: '0110',
-  greeting: 'This little virtual gift is for you to make your special day even more memorable. Sending virtual hugs all the way!...',
-  letter:
-    `To mumma, From Your chandkumar, ❤️
-Happy Birthday Mummmaaa ❤️🎂🥰
+const guestCharacters = [
+  'Shinchan',
+  'Captain Levi',
+  'Isagi',
+  'Bachira',
+  'Nagi',
+  'Ichigo',
+  'Baymax',
+]
 
-Meri life ki sabse special person, meri strength, meri biggest supporter aur meri favourite insaan — aapko Happy Birthday! ❤️
+const celebrationCharacters: CharacterAssetId[] = ['asta', 'shinchan', 'baymax']
+const finalCharacters: CharacterAssetId[] = [
+  'shinchan',
+  'asta',
+  'yuno',
+  'noelle',
+  'levi',
+  'isagi',
+  'bachira',
+  'nagi',
+  'ichigo',
+  'baymax',
+]
 
-Aapne mere liye jo kuch bhi kiya hai, shayad main kabhi words mein properly express nahi kar paunga. Aapka pyaar, care, daant, support aur har situation mein mere saath khade rehna… mere liye sabse precious hai. 🥹❤️
+const initialLetter =
+  'Your personal birthday letter will appear here when you share the wording. Nothing has been invented for this note.'
 
-Bas meri ek wish hai ki aap hamesha aise hi smile karti raho, healthy raho aur khush raho. Aapki saari wishes poori ho aur life mein aapko woh saari khushiyan milein jo aap deserve karti ho. ✨
-
-Thank you for being **the best Mom anyone could ask for.** ❤️
-
-Love you Mummmaaa ❤️🫂
-Happy Birthday once again! 🎂🎉👑
-
-In this lifetime, and every lifetime after. ❤️✨`,
-  music: '/Jaane Kyun Dostana Original Motion Picturetrack 320 Kbps.mp3',
-  backgroundMusic: '/Bruno_Mar_-_Count_On_Me_(mp3.pm).mp3',
-  voiceMessage: '',
-  photos: [
-    { image: '/gallery/IMG-20231001-WA0005.jpg', caption: 'A memory worth keeping close.', date: 'October 2023' },
-    { image: '/gallery/IMG-20231001-WA0006.jpg', caption: 'One of our favorite moments.', date: 'October 2023' },
-    { image: '/gallery/IMG-20231001-WA0007.jpg', caption: 'A little snapshot of us.', date: 'October 2023' },
-    { image: '/gallery/IMG20241001194250.jpg', caption: 'The kind of moment that makes me smile.', date: 'October 2024' },
-    { image: '/gallery/IMG20241024193448.jpg', caption: 'A memory I will always cherish.', date: 'October 2024' },
-    { image: '/gallery/IMG20241024193735.jpg', caption: 'Another beautiful moment together.', date: 'October 2024' },
-    { image: '/gallery/IMG20241103160226.jpg', caption: 'A moment that feels like home.', date: 'November 2024' },
-    { image: '/gallery/IMG20241215135946.jpg', caption: 'Keeping this one in my heart.', date: 'December 2024' },
-    { image: '/gallery/Picture1.png', caption: 'A sweet piece of our story.', date: 'A favorite memory' },
-  ],
-  memories: [
-    {
-      title: 'Our first date',
-      description: 'The one where everything felt like a movie scene.',
-      image:
-        'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
-    },
-    {
-      title: 'The little getaway',
-      description: 'A weekend of wandering, laughter, and late-night talks.',
-      image:
-        'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80',
-    },
-    {
-      title: 'Us now',
-      description: 'A love that keeps growing, even in the quietest days.',
-      image:
-        'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=80',
-    },
-  ],
-}
-
-const screenSequence = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10]
-const pinLength = birthdayConfig.pin.length
-type CandleState = 'lit' | 'blowing' | 'out' | 'wishMade'
-type TransitionKind = 'bird' | 'page' | 'heart'
-
-function StoryTransition({ kind }: { kind: TransitionKind }) {
+function CardLabel({ number, children }: { number: string; children: string }) {
   return (
-    <div className={`story-transition story-transition-${kind}`} aria-hidden="true">
-      {kind === 'bird' && (
-        <motion.div className="origami-flight" initial={{ x: '-35vw', opacity: 0 }} animate={{ x: '35vw', opacity: [0, 1, 1, 0] }} transition={{ duration: .62 }}>
-          <span className="origami-bird">◇</span>
-          <span className="origami-trail">✦ - ✦</span>
-        </motion.div>
-      )}
-      {kind === 'page' && <motion.div className="page-turn-sheet" initial={{ rotateY: 0, x: 0 }} animate={{ rotateY: -78, x: '110%' }} transition={{ duration: .58 }} />}
-      {kind === 'heart' && <div className="heart-merge">{Array.from({ length: 9 }, (_, index) => <span key={`merge-heart-${index}`}>{index === 4 ? '♥' : '♡'}</span>)}</div>}
-    </div>
+    <p className="card-label">
+      <span>{number}</span>
+      {children}
+    </p>
   )
 }
 
-function HeartBackground({ screen }: { screen: number }) {
-  const count = screen === 10 ? 28 : screen === 1 ? 5 : 12
+function AssetPending({ children }: { children: ReactNode }) {
   return (
-    <div className="heart-background" aria-hidden="true">
-      {Array.from({ length: count }, (_, index) => (
-        <span
-          key={`floating-heart-${index}`}
-          className={`background-heart heart-tone-${index % 4}`}
-          style={{
-            left: `${(index * 31) % 100}%`,
-            animationDelay: `${(index % 8) * -0.8}s`,
-            animationDuration: `${8 + (index % 4)}s`,
-          }}
-        >
-          {index % 5 === 0 ? '♡' : '♥'}
-        </span>
+    <span className="asset-pending">
+      <span className="pending-light" />
+      {children} ART NOT INCLUDED
+    </span>
+  )
+}
+
+function CharacterArtwork({
+  character,
+  className,
+  fallback,
+}: {
+  character: CharacterAssetId
+  className: string
+  fallback: ReactNode
+}) {
+  const asset = characterAssets[character]
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const src = asset.src
+
+  if (!src) return fallback
+  if (failedSrc === src) {
+    return (
+      <span className="character-art-error" role="status">
+        {asset.name} image failed to load; check the configured file path.
+      </span>
+    )
+  }
+
+  return (
+    <img
+      className={`character-art ${className}${asset.motion === 'css-idle' ? ' character-art--css-idle' : ''}`}
+      src={src}
+      alt={asset.alt}
+      width="320"
+      height="400"
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedSrc(src)}
+    />
+  )
+}
+
+function CharacterArtStrip({
+  characters,
+  className,
+  fallback,
+}: {
+  characters: CharacterAssetId[]
+  className: string
+  fallback: ReactNode
+}) {
+  const availableCharacters = characters.filter((character) => characterAssets[character].src)
+  if (availableCharacters.length === 0) return fallback
+
+  return (
+    <div className={className} role="group" aria-label="Birthday character artwork">
+      {availableCharacters.map((character) => (
+        <CharacterArtwork
+          key={character}
+          character={character}
+          className="character-art-strip-item"
+          fallback={null}
+        />
       ))}
     </div>
   )
 }
 
 function App() {
-  const [screen, setScreen] = useState(0)
-  const [pinValue, setPinValue] = useState('')
-  const [pinUnlocked, setPinUnlocked] = useState(false)
-  const [giftOpened, setGiftOpened] = useState(false)
-  const [giftDecision, setGiftDecision] = useState<'accept' | 'reject' | null>(null)
-  const [candleState, setCandleState] = useState<CandleState>('lit')
-  const [letterOpened, setLetterOpened] = useState(false)
-  const [musicPlaying, setMusicPlaying] = useState(false)
-  const [backgroundMusicPlaying, setBackgroundMusicPlaying] = useState(false)
-  const [voicePlaying, setVoicePlaying] = useState(false)
-  const [muted, setMuted] = useState(true)
-  const [showConfetti, setShowConfetti] = useState(false)
-  const [screenFlash, setScreenFlash] = useState(false)
-  const [typedLetter, setTypedLetter] = useState('')
-  const [selectedPhoto, setSelectedPhoto] = useState<{ image: string; caption: string; date: string } | null>(null)
-  const [wish, setWish] = useState('')
-  const [wishSaved, setWishSaved] = useState(false)
+  const [accepted, setAccepted] = useState(false)
   const [noAttempts, setNoAttempts] = useState(0)
-  const [transitionKind, setTransitionKind] = useState<TransitionKind | null>(null)
-  const galleryRef = useRef<HTMLDivElement | null>(null)
-  const touchStartX = useRef<number | null>(null)
-  const voiceAudioRef = useRef<HTMLAudioElement | null>(null)
-  const musicAudioRef = useRef<HTMLAudioElement | null>(null)
+  const [activeNav, setActiveNav] = useState('home')
+  const [galleryStart, setGalleryStart] = useState(0)
+  const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null)
+  const [letterOpened, setLetterOpened] = useState(false)
+  const [candlesLit, setCandlesLit] = useState(true)
+  const [confettiVisible, setConfettiVisible] = useState(false)
+  const [secretRevealed, setSecretRevealed] = useState(false)
+  const [spellActive, setSpellActive] = useState(false)
+  const [selectedGreeting, setSelectedGreeting] = useState<keyof typeof squadGreetings>('asta')
+  const [backgroundPlaying, setBackgroundPlaying] = useState(false)
+  const [audioMessage, setAudioMessage] = useState('')
+
   const backgroundAudioRef = useRef<HTMLAudioElement | null>(null)
-  const candleTimerRef = useRef<number | null>(null)
+  const closePhotoButtonRef = useRef<HTMLButtonElement | null>(null)
+  const touchStartX = useRef<number | null>(null)
+
+  const displayedPhotos = Array.from({ length: 3 }, (_, index) =>
+    (galleryStart + index) % galleryPhotos.length,
+  )
+  const greeting = squadGreetings[selectedGreeting]
+  const GreetingIcon = greeting.icon
 
   useEffect(() => {
-    document.title = `Happy Birthday ${birthdayConfig.personName}`
+    document.title = 'AnimeVerse — Your Birthday Surprise'
   }, [])
 
   useEffect(() => {
-    if (!muted && birthdayConfig.music) {
-      musicAudioRef.current?.play().catch(() => setMusicPlaying(false))
-    } else {
-      musicAudioRef.current?.pause()
-    }
-  }, [muted])
+    const sections = navigation.map(({ id }) => document.getElementById(id)).filter(Boolean)
+    if (!('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntry = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0]
+        if (visibleEntry) setActiveNav(visibleEntry.target.id)
+      },
+      { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.25, 0.5] },
+    )
+
+    sections.forEach((section) => {
+      if (section) observer.observe(section)
+    })
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
-    const audio = backgroundAudioRef.current
-    if (!audio) return
-    if (backgroundMusicPlaying && !muted && screen >= 2 && screen < 9) {
-      void audio.play().catch(() => setBackgroundMusicPlaying(false))
-    } else {
-      audio.pause()
-      if (screen >= 9) audio.currentTime = 0
-    }
-  }, [backgroundMusicPlaying, muted, screen])
+    if (!confettiVisible) return
+    const timeout = window.setTimeout(() => setConfettiVisible(false), 1900)
+    return () => window.clearTimeout(timeout)
+  }, [confettiVisible])
 
   useEffect(() => {
-    if (!selectedPhoto) return
-    const closeOnEscape = (event: KeyboardEvent) => {
+    if (!spellActive) return
+    const timeout = window.setTimeout(() => setSpellActive(false), 850)
+    return () => window.clearTimeout(timeout)
+  }, [spellActive])
+
+  useEffect(() => {
+    if (selectedPhoto === null) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closePhotoButtonRef.current?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setSelectedPhoto(null)
+      if (event.key === 'ArrowLeft') {
+        setSelectedPhoto((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length)
+      }
+      if (event.key === 'ArrowRight') {
+        setSelectedPhoto((current) => current === null ? null : (current + 1) % galleryPhotos.length)
+      }
     }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [selectedPhoto])
 
-  useEffect(() => {
-    if (!voiceAudioRef.current) return
-    if (voicePlaying) {
-      void voiceAudioRef.current.play().catch(() => setVoicePlaying(false))
-    } else {
-      voiceAudioRef.current.pause()
-    }
-  }, [voicePlaying])
-
-  useEffect(() => {
-    if (!showConfetti) return
-    const timeout = window.setTimeout(() => setShowConfetti(false), 1800)
-    return () => window.clearTimeout(timeout)
-  }, [showConfetti])
-
-  useEffect(() => {
-    if (!screenFlash) return
-    const timeout = window.setTimeout(() => setScreenFlash(false), 700)
-    return () => window.clearTimeout(timeout)
-  }, [screenFlash])
-
-  useEffect(() => {
-    if (!letterOpened) return
-    let index = 0
-    const timer = window.setInterval(() => {
-      index += 1
-      setTypedLetter(birthdayConfig.letter.slice(0, index))
-      if (index >= birthdayConfig.letter.length) window.clearInterval(timer)
-    }, 18)
-    return () => window.clearInterval(timer)
-  }, [letterOpened])
-
-  useEffect(() => () => {
-    if (candleTimerRef.current !== null) window.clearTimeout(candleTimerRef.current)
-  }, [])
-
-  const transitionFor = (from: number, to: number): TransitionKind => {
-    if (from <= 2 && to <= 3) return 'bird'
-    if ((from === 3 && to === 4) || (from === 4 && to === 5)) return 'page'
-    return 'heart'
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const navigateTo = (target: number) => {
-    if (target === screen) return
-    setTransitionKind(transitionFor(screen, target))
-    window.setTimeout(() => setTransitionKind(null), 650)
-    setScreen(target)
-  }
+  const revealConfetti = () => setConfettiVisible(true)
 
-  const nextScreen = () => {
-    const currentIndex = screenSequence.indexOf(screen)
-    const target = screenSequence[Math.min(currentIndex + 1, screenSequence.length - 1)]
-    navigateTo(target)
-  }
+  const toggleBackgroundMusic = async () => {
+    const audio = backgroundAudioRef.current
+    if (!audio) return
 
-  const previousScreen = () => {
-    const currentIndex = screenSequence.indexOf(screen)
-    const target = screenSequence[Math.max(currentIndex - 1, 0)]
-    navigateTo(target)
-  }
-
-  const handlePinInput = (digit: string) => {
-    if (pinUnlocked) return
-    if (pinValue.length >= pinLength) return
-
-    const nextValue = `${pinValue}${digit}`
-    setPinValue(nextValue)
-
-    if (nextValue.length === pinLength) {
-      if (nextValue === birthdayConfig.pin) {
-        setPinUnlocked(true)
-        setBackgroundMusicPlaying(true)
-        setMuted(false)
-        if (backgroundAudioRef.current) {
-          backgroundAudioRef.current.volume = 0.35
-          void backgroundAudioRef.current.play().catch(() => setBackgroundMusicPlaying(false))
-        }
-        setShowConfetti(true)
-        setScreenFlash(true)
-        window.setTimeout(() => {
-          navigateTo(2)
-        }, 900)
-      } else {
-        setPinValue('')
-        setScreenFlash(true)
-      }
-    }
-  }
-
-  const handlePinClear = () => setPinValue((current) => current.slice(0, -1))
-
-  const replaySurprise = () => {
-    setScreen(0)
-    setPinValue('')
-    setPinUnlocked(false)
-    setGiftOpened(false)
-    setGiftDecision(null)
-    setNoAttempts(0)
-    setCandleState('lit')
-    setLetterOpened(false)
-    setTypedLetter('')
-    setWish('')
-    setWishSaved(false)
-    setSelectedPhoto(null)
-    setMusicPlaying(false)
-    setBackgroundMusicPlaying(false)
-  }
-
-  const shareSurprise = async () => {
-    const shareData = {
-      title: `Happy Birthday ${birthdayConfig.personName}`,
-      text: `I made a birthday surprise for ${birthdayConfig.personName} ❤️`,
-      url: window.location.href,
-    }
-    if (navigator.share) {
-      await navigator.share(shareData).catch(() => undefined)
-    } else {
-      await navigator.clipboard?.writeText(window.location.href)
-    }
-  }
-
-  const downloadBirthdayCard = async () => {
-    const pdf = new jsPDF({ unit: 'pt', format: 'a4' })
-    const pageWidth = pdf.internal.pageSize.getWidth()
-    const pageHeight = pdf.internal.pageSize.getHeight()
-    const margin = 48
-    const contentWidth = pageWidth - margin * 2
-    const footer = (pageNumber: number) => {
-      pdf.setFont('helvetica', 'normal')
-      pdf.setFontSize(9)
-      pdf.setTextColor('#64709b')
-      pdf.text(`${birthdayConfig.personName} - ${pageNumber} / 10`, pageWidth / 2, pageHeight - 24, { align: 'center' })
+    if (backgroundPlaying) {
+      audio.pause()
+      setBackgroundPlaying(false)
+      return
     }
 
-    const addPageHeading = (eyebrow: string, heading: string, pageNumber: number) => {
-      let cursorY = margin
-      pdf.setTextColor('#182858')
-      pdf.setFont('helvetica', 'normal')
-      pdf.setFontSize(10)
-      pdf.text(eyebrow.toUpperCase(), margin, cursorY)
-      cursorY += 24
-      pdf.setFont('times', 'bold')
-      pdf.setFontSize(27)
-      pdf.text(heading, margin, cursorY)
-      cursorY += 30
-      pdf.setDrawColor('#c94961')
-      pdf.setLineWidth(1)
-      pdf.line(margin, cursorY, pageWidth - margin, cursorY)
-      cursorY += 24
-      footer(pageNumber)
-      return cursorY
-    }
-
-    const addText = (text: string, startY: number, fontSize = 11, lineHeight = 16, x = margin, width = contentWidth) => {
-      let cursorY = startY
-      pdf.setFont('helvetica', 'normal')
-      pdf.setFontSize(fontSize)
-      pdf.setTextColor('#26314f')
-      const lines = pdf.splitTextToSize(text, width)
-      for (const line of lines) {
-        if (cursorY > pageHeight - margin) {
-          pdf.addPage()
-          cursorY = margin
-        }
-        pdf.text(line, x, cursorY)
-        cursorY += lineHeight
-      }
-      return cursorY
-    }
-
-    const loadImage = (source: string) => new Promise<HTMLImageElement>((resolve, reject) => {
-      const image = new Image()
-      image.onload = () => resolve(image)
-      image.onerror = () => reject(new Error(`Could not load ${source}`))
-      image.src = source
-    })
-
-    const addImage = async (source: string, x: number, y: number, width: number, maxHeight: number) => {
-      const image = await loadImage(source)
-      const height = Math.min((image.naturalHeight / image.naturalWidth) * width, maxHeight)
-      pdf.addImage(image, 'JPEG', x, y, width, height)
-      return height
-    }
-
-    const addNewPage = (pageNumber: number, eyebrow: string, heading: string) => {
-      pdf.addPage()
-      return addPageHeading(eyebrow, heading, pageNumber)
-    }
-
-    pdf.setFillColor('#fffaf0')
-    pdf.rect(0, 0, pageWidth, pageHeight, 'F')
-    pdf.setTextColor('#182858')
-    pdf.setFont('times', 'bold')
-    pdf.setFontSize(42)
-    pdf.text('HAPPY BIRTHDAY', pageWidth / 2, 260, { align: 'center' })
-    pdf.setTextColor('#c94961')
-    pdf.setFontSize(54)
-    pdf.text(birthdayConfig.personName, pageWidth / 2, 330, { align: 'center' })
-    pdf.setTextColor('#3155a5')
-    pdf.setFont('times', 'italic')
-    pdf.setFontSize(18)
-    pdf.text('Made with all my love', pageWidth / 2, 390, { align: 'center' })
-    footer(1)
-
-    let cursorY = addNewPage(2, 'A little note', `For ${birthdayConfig.personName}`)
-    cursorY = addText(birthdayConfig.greeting, cursorY, 13, 19) + 18
-    pdf.setTextColor('#c94961')
-    pdf.setFont('times', 'bold')
-    pdf.setFontSize(18)
-    pdf.text('Make a wish', margin, cursorY)
-    cursorY = addText('Close your eyes, blow out the candles, and let every good thing find you.', cursorY + 24, 11, 17)
-    cursorY = addText(wish ? `Your secret wish: ${wish}` : 'Your secret wish is safe in your heart.', cursorY + 12, 11, 17)
-
-    const addGalleryPage = async (pageNumber: number, heading: string, startIndex: number, endIndex: number) => {
-      const galleryY = addNewPage(pageNumber, 'Memory gallery', heading)
-      const gap = 12
-      const cellWidth = (contentWidth - gap * 2) / 3
-      const imageHeight = 108
-      const rowHeight = 170
-      for (let index = startIndex; index < endIndex; index += 1) {
-        const photo = birthdayConfig.photos[index]
-        const column = (index - startIndex) % 3
-        const row = Math.floor((index - startIndex) / 3)
-        const x = margin + column * (cellWidth + gap)
-        const y = galleryY + row * rowHeight
-        try {
-          await addImage(photo.image, x, y, cellWidth, imageHeight)
-        } catch {
-          pdf.setFillColor('#f4f0ff')
-          pdf.rect(x, y, cellWidth, imageHeight, 'F')
-        }
-        addText(photo.caption, y + imageHeight + 14, 9, 11, x, cellWidth)
-      }
-    }
-
-    await addGalleryPage(3, 'Little pieces of us', 0, 3)
-    await addGalleryPage(4, 'More memories', 3, 6)
-    await addGalleryPage(5, 'Still collecting moments', 6, birthdayConfig.photos.length)
-
-    cursorY = addNewPage(6, 'A letter for you', `Someone left ${birthdayConfig.personName} a note`)
-    cursorY = addText(birthdayConfig.letter.slice(0, Math.ceil(birthdayConfig.letter.length / 2)), cursorY, 10, 14)
-    cursorY = addNewPage(7, 'A letter for you', 'Always your Aditi')
-    cursorY = addText(birthdayConfig.letter.slice(Math.ceil(birthdayConfig.letter.length / 2)), cursorY, 10, 14)
-
-    cursorY = addNewPage(8, 'The soundtrack', 'Our song')
     try {
-      const artworkHeight = await addImage(songArtwork, margin, cursorY, 220, 220)
-      cursorY += artworkHeight + 22
+      await audio.play()
+      setBackgroundPlaying(true)
+      setAudioMessage('')
     } catch {
-      cursorY += 20
+      setBackgroundPlaying(false)
+      setAudioMessage('Music could not start. Use the player in the Music card instead.')
     }
-    cursorY = addText('One song that reminds me of you...', cursorY, 15, 20) + 16
-    cursorY = addText('There is something I wanted to say: even across every distance, you are still one of my favorite people.', cursorY, 11, 17)
-    pdf.setTextColor('#c94961')
-    pdf.setFont('times', 'bold')
-    pdf.setFontSize(18)
-    pdf.text('A voice message, kept close', margin, cursorY + 30)
-    addText(birthdayConfig.voiceMessage ? 'A personal voice message is part of this surprise.' : 'Some messages are felt more than they are recorded.', cursorY + 54, 11, 17)
-
-    cursorY = addNewPage(9, 'The finale', `Happy Birthday ${birthdayConfig.personName}`)
-    pdf.setTextColor('#c94961')
-    pdf.setFont('times', 'bold')
-    pdf.setFontSize(30)
-    pdf.text('I hope we make many more memories.', pageWidth / 2, cursorY + 90, { align: 'center' })
-    pdf.setTextColor('#182858')
-    pdf.setFontSize(36)
-    pdf.text(`HAPPY BIRTHDAY ${birthdayConfig.personName}`, pageWidth / 2, cursorY + 155, { align: 'center' })
-    pdf.setFont('times', 'italic')
-    pdf.setFontSize(18)
-    pdf.text('Made with love, just for you.', pageWidth / 2, cursorY + 205, { align: 'center' })
-
-    pdf.save(`${birthdayConfig.personName.toLowerCase()}-birthday-card.pdf`)
   }
 
-  const scrollGallery = (direction: 'left' | 'right') => {
-    galleryRef.current?.scrollBy({
-      left: direction === 'right' ? galleryRef.current.clientWidth * 0.82 : -galleryRef.current.clientWidth * 0.82,
-      behavior: 'smooth',
+  const changePhoto = (direction: -1 | 1) => {
+    setSelectedPhoto((current) => {
+      if (current === null) return null
+      return (current + direction + galleryPhotos.length) % galleryPhotos.length
     })
   }
 
-  const blowCandles = () => {
-    if (candleState !== 'lit') return
-    setCandleState('blowing')
-    candleTimerRef.current = window.setTimeout(() => {
-      setCandleState('out')
-      setShowConfetti(true)
-      candleTimerRef.current = window.setTimeout(() => setCandleState('wishMade'), 450)
-    }, 650)
-  }
-
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handlePhotoTouchStart = (event: TouchEvent<HTMLImageElement>) => {
     touchStartX.current = event.touches[0]?.clientX ?? null
   }
 
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handlePhotoTouchEnd = (event: TouchEvent<HTMLImageElement>) => {
     if (touchStartX.current === null) return
-    const endX = event.changedTouches[0]?.clientX ?? 0
-    const distance = endX - touchStartX.current
-
-    if (Math.abs(distance) > 50) {
-      if (distance < 0 && screen !== screenSequence[screenSequence.length - 1]) nextScreen()
-      if (distance > 0 && screen > 0) previousScreen()
-    }
-
+    const distance = (event.changedTouches[0]?.clientX ?? 0) - touchStartX.current
+    if (Math.abs(distance) > 45) changePhoto(distance > 0 ? -1 : 1)
     touchStartX.current = null
   }
 
-  const renderPinPad = () => {
-    const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
-
-    return (
-      <div className="pin-pad">
-        {digits.map((digit) => (
-          <button
-            key={digit}
-            type="button"
-            aria-label={`Enter digit ${digit}`}
-            className="pin-key"
-            onClick={() => handlePinInput(digit)}
-          >
-            {digit}
-          </button>
-        ))}
-        <button type="button" className="pin-key clear-key" onClick={handlePinClear}>
-          Clear
-        </button>
-      </div>
-    )
-  }
-
   return (
-    <div
-      className={`birthday-app ${screenFlash ? 'flash' : ''}`}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      <button
-        type="button"
-        className="sound-toggle"
-        aria-label={muted ? 'Unmute music' : 'Mute music'}
-        onClick={() => setMuted((value) => !value)}
-      >
-        {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-      </button>
+    <main className="birthday-site">
+      <div className="cosmic-backdrop" aria-hidden="true">
+        <span className="cosmic-star star-a">✦</span>
+        <span className="cosmic-star star-b">✧</span>
+        <span className="cosmic-star star-c">✦</span>
+        <span className="cosmic-star star-d">✧</span>
+      </div>
 
-      <HeartBackground screen={screen} />
-      {transitionKind && <StoryTransition kind={transitionKind} />}
-
-      <audio ref={backgroundAudioRef} src={birthdayConfig.backgroundMusic} loop preload="auto" aria-label="Background birthday music" />
-
-      {showConfetti && (
-        <div className="confetti-layer" aria-hidden="true">
-          {Array.from({ length: 28 }, (_, index) => (
-            <span
-              key={`confetti-${index}`}
-              className="confetti-piece"
-              style={{
-                left: `${(index * 11) % 100}%`,
-                background: ['#ff9cc6', '#ffd86a', '#b7c4ff', '#a2f0d5', '#ffc7d0'][index % 5],
-                animationDelay: `${(index % 7) * 0.08}s`,
-              }}
-            />
+      <header className="topbar">
+        <a className="brand" href="#home" aria-label="AnimeVerse home">
+          <span className="brand-crown">♕</span>
+          <span><i>Anime</i>Verse</span>
+        </a>
+        <nav className="main-nav" aria-label="Main navigation">
+          {navigation.map(({ label, id, icon: Icon }) => (
+            <a key={id} href={`#${id}`} className={activeNav === id ? 'active' : ''}>
+              <Icon size={15} aria-hidden="true" />
+              <span>{label}</span>
+            </a>
           ))}
+        </nav>
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className={`sound-switch${backgroundPlaying ? ' on' : ''}`}
+            onClick={() => void toggleBackgroundMusic()}
+            aria-label={backgroundPlaying ? 'Pause background music' : 'Play background music'}
+            aria-pressed={backgroundPlaying}
+          >
+            <span />
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => void toggleBackgroundMusic()}
+            aria-label={backgroundPlaying ? 'Mute background music' : 'Unmute background music'}
+          >
+            {backgroundPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+          <span className="top-greeting">Happy Birthday! <Heart size={13} /></span>
         </div>
+      </header>
+      {audioMessage && <p className="audio-notice" role="status">{audioMessage}</p>}
+
+      {confettiVisible && (
+        <img
+          className="confetti-burst"
+          src={`${effects}/confetti_overlay.gif`}
+          alt=""
+          aria-hidden="true"
+        />
       )}
 
-      <div className="scene-frame">
-        <AnimatePresence mode="wait">
-          {screen === 0 && (
-            <motion.section
-              key="welcome"
-              className="scene welcome-screen"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, y: -24 }}
-              transition={{ duration: 0.7 }}
-              onClick={nextScreen}
-            >
-              <div className="sparkles-layer" aria-hidden="true">
-                {Array.from({ length: 18 }, (_, index) => (
-                  <span
-                    key={`spark-${index}`}
-                    className="spark"
-                    style={{
-                      left: `${(index * 13) % 100}%`,
-                      top: `${(index * 29) % 100}%`,
-                      animationDelay: `${index * 0.28}s`,
-                    }}
-                  />
-                ))}
+      <div className="story-grid">
+        <section className="story-card entrance-card" id="home" aria-labelledby="entrance-title">
+          <CardLabel number="1.">Entrance Screen</CardLabel>
+          <div className="entrance-content">
+            <div className="entrance-copy">
+              <p className="handwritten greeting-line">HEY <em>YOU!!</em></p>
+              <h1 id="entrance-title" className="handwritten">Stop right there...</h1>
+              <button type="button" className="pink-button" onClick={() => scrollTo('surprise')}>
+                OPEN YOUR BIRTHDAY SURPRISE <Heart size={17} fill="currentColor" />
+              </button>
+              <span className="asset-note"><AssetPending>Shinchan dancing animation</AssetPending></span>
+            </div>
+            <div className="entrance-character">
+              <div className="entrance-character-art-wrap">
+                <CharacterArtwork
+                  character="shinchan"
+                  className="entrance-character-art"
+                  fallback={(
+                    <div className="character-placeholder" role="img" aria-label="Shinchan artwork is not included">
+                      <Sparkles size={28} />
+                      <strong>Shinchan</strong>
+                      <small>Animation asset pending</small>
+                    </div>
+                  )}
+                />
               </div>
+              <img className="float" src={`${effects}/magic_star.svg`} alt="" aria-hidden="true" />
+            </div>
+          </div>
+          <span className="card-doodle doodle-crown" aria-hidden="true">♕</span>
+        </section>
 
-              <div className="welcome-copy">
-                <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-                  Hey <span className="text-pink">❤️</span>
-                </motion.p>
-                <motion.h1
-                  initial={{ y: 32, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.2 }}
-                >
-                  I made something special for you...
-                </motion.h1>
-                <motion.div
-                  className="tap-hint"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6 }}
-                >
-                  Tap anywhere to begin
-                </motion.div>
+        <section className="story-card yes-no-card" id="surprise" aria-labelledby="question-title">
+          <CardLabel number="2.">YES/NO Game</CardLabel>
+          <div className="question-paper">
+            <p className="handwritten">I have made something<br />for you...</p>
+            <h2 id="question-title" className="handwritten">Do you wanna see it?</h2>
+            <div className="answer-actions">
+              <button
+                type="button"
+                className="pink-button yes-button"
+                onClick={() => {
+                  setAccepted(true)
+                  revealConfetti()
+                  window.setTimeout(() => scrollTo('characters'), 350)
+                }}
+              >
+                YES <Heart size={15} fill="currentColor" />
+              </button>
+              <button
+                type="button"
+                className={`no-button no-attempt-${noAttempts % 3}`}
+                onClick={() => {
+                  setNoAttempts((attempts) => attempts + 1)
+                  setAccepted(false)
+                }}
+              >
+                NO <span aria-hidden="true">😤</span>
+              </button>
+            </div>
+            <p className="game-reaction" aria-live="polite">
+              {accepted ? 'YES! The birthday magic is unlocked! ✨' : noAttempts > 0 ? noMessages[(noAttempts - 1) % noMessages.length] : 'Choose wisely... the squad is watching!'}
+            </p>
+          </div>
+          <img className="question-sparkle" src={`${effects}/magic_star.svg`} alt="" aria-hidden="true" />
+        </section>
+
+        <section className="story-card character-card" id="characters" aria-labelledby="character-title">
+          <CardLabel number="3.">Anime Character Universe</CardLabel>
+          <div className="clover-universe">
+            <img className="clover-magic-layer" src={`${effects}/sparkles_overlay.gif`} alt="" aria-hidden="true" />
+            <div className="clover-heading">
+              <span className="clover-seal float"><img src={`${effects}/four_leaf_clover.svg`} alt="" /></span>
+              <div>
+                <p className="section-eyebrow">BLACK CLOVER SQUAD</p>
+                <h2 id="character-title">Birthday, <em>unleashed!</em></h2>
               </div>
-            </motion.section>
-          )}
+            </div>
+            <div className={`asta-stage${spellActive ? ' spell-active' : ''}`}>
+              <div className="asta-art-placeholder">
+                <CharacterArtwork
+                  character={selectedGreeting}
+                  className="asta-character-art"
+                  fallback={<AssetPending>{greeting.name} character animation</AssetPending>}
+                />
+                <span className="asta-name">{greeting.name.toUpperCase()}</span>
+                <span className="asta-subtitle">BLACK CLOVER SQUAD</span>
+              </div>
+              <span className="sword-slash" aria-hidden="true" />
+              <button
+                type="button"
+                className="spell-button"
+                onClick={() => setSpellActive(true)}
+                aria-label="Asta raises his Demon-Slayer Sword and casts a birthday spell"
+              >
+                <Sword size={20} />
+                {spellActive ? 'SPELL RELEASED!' : 'TAP TO CAST'}
+              </button>
+              <button
+                type="button"
+                className="hidden-clover"
+                onClick={() => setSecretRevealed((value) => !value)}
+                aria-expanded={secretRevealed}
+                aria-label={secretRevealed ? 'Hide the secret birthday message' : 'Reveal the hidden birthday message'}
+              >
+                <img src={`${effects}/four_leaf_clover.svg`} alt="" />
+                <span>{secretRevealed ? 'CLOSE' : 'SECRET'}</span>
+              </button>
+            </div>
+            <div className="squad-buttons" aria-label="Choose a Black Clover birthday greeting">
+              {(Object.keys(squadGreetings) as Array<keyof typeof squadGreetings>).map((name) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={selectedGreeting === name ? 'selected' : ''}
+                  aria-pressed={selectedGreeting === name}
+                  onClick={() => {
+                    setSelectedGreeting(name)
+                    setSecretRevealed(false)
+                  }}
+                >
+                  {squadGreetings[name].name}
+                </button>
+              ))}
+            </div>
+            <div className="squad-message" aria-live="polite">
+              <GreetingIcon size={16} aria-hidden="true" />
+              <p>{secretRevealed ? 'The whole squad says: Happy Birthday! May your next chapter be legendary.' : greeting.line}</p>
+              <img src={`${effects}/speech_bubble.svg`} alt="" aria-hidden="true" />
+            </div>
+            <div className="other-cast">
+              <span>OTHER CAMEOS · ART PENDING</span>
+              <p>{guestCharacters.join(' · ')}</p>
+            </div>
+          </div>
+        </section>
 
-          {screen === 1 && (
-            <motion.section
-              key="unlock"
-              className="scene unlock-screen"
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="glass-card lock-card">
-                <p className="eyebrow">Before we continue...</p>
-                <h2>There’s a little secret.</h2>
-                <p className="instruction">Enter the secret code</p>
-
-                <div className="pin-display" aria-label="Secret code entry">
-                  {Array.from({ length: pinLength }, (_, index) => (
-                    <span key={`pin-slot-${index}`} className={pinValue[index] ? 'filled' : ''}>
-                      {pinValue[index] ?? '·'}
+        <section className="story-card celebration-card" id="celebration" aria-labelledby="celebration-title">
+          <CardLabel number="4.">Birthday Celebration</CardLabel>
+          <div className="celebration-scene">
+            <div className="celebration-copy">
+              <p className="section-eyebrow">TODAY IS ALL ABOUT YOU</p>
+              <h2 id="celebration-title" className="neon-title">Happy<br />Birthday!</h2>
+              <p className="birthday-wish">Wishing you a day full of magic, laughter, and all your favorite things.</p>
+              <CharacterArtStrip
+                characters={celebrationCharacters}
+                className="character-art-strip celebration-cast-art"
+                fallback={<AssetPending>Party character animations</AssetPending>}
+              />
+            </div>
+            <div className="cake-wrap">
+              <div className="cake">
+                <div className="cake-candles">
+                  {[0, 1, 2].map((candle) => (
+                    <span className={`cake-candle${candlesLit ? '' : ' out'}`} key={candle}>
+                      {candlesLit && <i />}
                     </span>
                   ))}
                 </div>
-
-                {renderPinPad()}
-
-                {!pinUnlocked && pinValue.length === pinLength && pinValue !== birthdayConfig.pin && (
-                  <p className="error-message">That code was close but not quite right.</p>
-                )}
+                <div className="cake-top" />
+                <div className="cake-middle" />
+                <div className="cake-bottom" />
               </div>
-            </motion.section>
-          )}
-
-          {screen === 2 && (
-            <motion.section
-              key="gift"
-              className="scene gift-screen"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, y: -20 }}
-            >
-              <div className="gift-stage">
-                <motion.div
-                  className={`gift-box ${giftOpened ? 'opened' : ''}`}
-                  initial={{ y: 30, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.7 }}
-                >
-                  <div className="gift-lid" />
-                  <div className="gift-base" />
-                  <div className="gift-ribbon ribbon-left" />
-                  <div className="gift-ribbon ribbon-right" />
-                </motion.div>
-                <p className="gift-copy">Will you accept my gift?</p>
-                <p className="accept-copy">It comes wrapped in all my favorite memories of you.</p>
-
-                {giftDecision === 'reject' && (
-                  <>
-                    <div className="gift-rejected" aria-live="polite">
-                      <span className="gift-panda">🥺</span>
-                      <span>{noAttempts === 1 ? 'Why did you click no?' : noAttempts === 2 ? 'Seriously...? 🥺' : 'Nice try 😭❤️ You are still getting the gift.'}</span>
-                    </div>
-                    {noAttempts >= 3 && (
-                      <motion.img className="rejection-image" src={rejectionImage} alt="A playful reaction to rejecting the gift" initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} />
-                    )}
-                  </>
-                )}
-
-                <div className="gift-actions">
-                  <button
-                    type="button"
-                    className="cta-button gift-choice accept"
-                    onClick={() => {
-                      setGiftDecision('accept')
-                      setGiftOpened(true)
-                      setShowConfetti(true)
-                      window.setTimeout(() => navigateTo(3), 1100)
-                    }}
-                  >
-                    Yes, always <Gift size={18} />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="cta-button gift-choice reject"
-                    onClick={() => {
-                      setGiftDecision('reject')
-                      setNoAttempts((value) => value + 1)
-                    }}
-                  >
-                    No <span aria-hidden="true">🥺</span>
-                  </button>
-                </div>
-              </div>
-            </motion.section>
-          )}
-
-          {screen === 3 && (
-            <motion.section
-              key="birthday-reveal"
-              className="scene birthday-screen"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="balloon-stack" aria-hidden="true">
-                {Array.from({ length: 18 }, (_, index) => (
-                  <span
-                    key={`balloon-${index}`}
-                    className="balloon"
-                    style={{
-                      left: `${(index * 19) % 100}%`,
-                      animationDelay: `${index * 0.22}s`,
-                    }}
-                  />
-                ))}
-              </div>
-
-              <div className="birthday-copy">
-                <p className="eyebrow">Happy Birthday</p>
-                <motion.h1 initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}>
-                  {birthdayConfig.personName}
-                </motion.h1>
-                <p className="subtitle">This little virtual gift is for you to make your special day even more memorable. Sending virtual hugs all the way! ❤️</p>
-              </div>
-
-              <button type="button" className="cta-button small" onClick={nextScreen}>
-                Continue <ArrowRight size={16} />
-              </button>
-            </motion.section>
-          )}
-
-          {screen === 4 && (
-            <motion.section
-              key="cake"
-              className="scene cake-screen"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="cake-wrap">
-                <div className="cake-title">
-                  <p className="eyebrow">Make a wish...</p>
-                </div>
-
-                {candleState !== 'lit' && (
-                  <motion.img
-                    className="blow-reaction-image"
-                    src={blowReactionImage}
-                    alt="A playful reaction after blowing out the candles"
-                    initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 3 }}
-                    transition={{ type: 'spring', stiffness: 220, damping: 15 }}
-                  />
-                )}
-
-                {candleState !== 'lit' && <div className="birthday-blow-message">Happy Birthday To You <span>❤️</span></div>}
-
-                <div className="cake-scene">
-                  <div className={`cake cake-${candleState}`} aria-label="Birthday cake">
-                    <div className="cake-top" />
-                    <div className="cake-mid" />
-                    <div className="cake-base" />
-                    <div className="cake-icing" />
-                    {Array.from({ length: 4 }, (_, index) => (
-                      <button
-                        key={`candle-${index}`}
-                        type="button"
-                        className={`candle candle-${candleState}`}
-                        aria-label="Birthday candle"
-                        tabIndex={-1}
-                        style={{ left: `${25 + index * 15}%` }}
-                      >
-                        <span className="flame" />
-                        {(candleState === 'out' || candleState === 'wishMade') && <span className="candle-smoke">~</span>}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {candleState === 'blowing' && <div className="wind-lines" aria-hidden="true">≈ ≈ →</div>}
-                {candleState === 'wishMade' ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="cake-message"
-                  >
-                    May every wish you make come true. <span>❤️</span>
-                  </motion.div>
-                ) : null}
-
-                {candleState === 'wishMade' && (
-                  <div className="wish-form">
-                    <label htmlFor="birthday-wish">Now tell me... what did you wish for?</label>
-                    <input id="birthday-wish" value={wish} onChange={(event) => { setWish(event.target.value); setWishSaved(false) }} placeholder="Keep it secret..." maxLength={120} />
-                    <button type="button" className="wish-save" onClick={() => setWishSaved(true)}>{wishSaved ? 'Your wish is safe ❤️' : 'Keep it secret 🤫'}</button>
-                  </div>
-                )}
-
-                <button type="button" className="cta-button small blow-button" disabled={candleState === 'blowing' || candleState === 'out'} onClick={candleState === 'wishMade' ? nextScreen : blowCandles}>
-                  {candleState === 'lit' && '≈ Blow the candles'}
-                  {candleState === 'blowing' && 'Blowing...'}
-                  {candleState === 'out' && 'Wish Made ✨'}
-                  {candleState === 'wishMade' && <>Continue <ArrowRight size={16} /></>}
-                </button>
-              </div>
-            </motion.section>
-          )}
-
-          {screen === 5 && (
-            <motion.section
-              key="gallery"
-              className="scene gallery-screen"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="section-heading">
-                <p className="eyebrow">Memory gallery</p>
-                <h2>Little pieces of us</h2>
-              </div>
-
-              <div className="gallery-rail">
-                <button type="button" className="gallery-arrow gallery-arrow-left" onClick={() => scrollGallery('left')} aria-label="Previous photo">
-                  ←
-                </button>
-                <div className="gallery-grid" ref={galleryRef}>
-                  {birthdayConfig.photos.map((photo) => (
-                    <motion.article
-                      key={photo.caption}
-                      className="photo-card"
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5 }}
-                    >
-                      <button type="button" className="photo-trigger" onClick={() => setSelectedPhoto(photo)} aria-label={`Open memory: ${photo.caption}`}>
-                        <img src={photo.image} alt={photo.caption} loading="lazy" />
-                      </button>
-                      <div className="photo-meta">
-                        <p>{photo.caption}</p>
-                      </div>
-                    </motion.article>
-                  ))}
-                </div>
-                <button type="button" className="gallery-arrow gallery-arrow-right" onClick={() => scrollGallery('right')} aria-label="Next photo">
-                  →
-                </button>
-              </div>
-
-              <button type="button" className="cta-button small" onClick={nextScreen}>
-                Continue to your letter <ArrowRight size={16} />
-              </button>
-              {selectedPhoto && (
-                <motion.div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Memory detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => setSelectedPhoto(null)}>
-                  <button type="button" className="lightbox-close" onClick={() => setSelectedPhoto(null)} aria-label="Close memory">× <span>Close</span></button>
-                  <img src={selectedPhoto.image} alt={selectedPhoto.caption} onClick={(event) => event.stopPropagation()} />
-                  <p onClick={(event) => event.stopPropagation()}>{selectedPhoto.caption}</p>
-                </motion.div>
-              )}
-            </motion.section>
-          )}
-
-          {screen === 7 && (
-            <motion.section
-              key="letter"
-              className="scene letter-screen"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="section-heading">
-                <p className="eyebrow">A letter for you</p>
-                <h2>Someone left you a note 💌</h2>
-              </div>
-
               <button
                 type="button"
-                className={`letter-envelope ${letterOpened ? 'opened' : ''}`}
-                onClick={() => setLetterOpened(true)}
+                className="cake-button"
+                onClick={() => {
+                  setCandlesLit((lit) => !lit)
+                  revealConfetti()
+                }}
               >
-                <div className="envelope-top" />
-                <div className="envelope-body" />
-                <div className="envelope-letter">
-                  <p>For {birthdayConfig.personName}</p>
-                </div>
+                {candlesLit ? 'MAKE A WISH' : 'LIGHT THEM AGAIN'} <Sparkles size={14} />
               </button>
+            </div>
+          </div>
+        </section>
 
-              {letterOpened && (
-                <motion.article
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="letter-content"
-                >
-                  <p>{typedLetter}<span className="typing-cursor">{typedLetter.length < birthdayConfig.letter.length ? '|' : ''}</span></p>
-                </motion.article>
-              )}
-
-              <button type="button" className="cta-button small" onClick={nextScreen}>
-                Our song <ArrowRight size={16} />
-              </button>
-            </motion.section>
-          )}
-
-          {screen === 8 && (
-            <motion.section
-              key="voice"
-              className="scene voice-screen"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="section-heading">
-                <p className="eyebrow">There’s something I wanted to say...</p>
-                <h2>Voice message</h2>
-              </div>
-
-              {birthdayConfig.voiceMessage ? (
-                <div className="audio-card">
-                  <div className="audio-header">
-                    <div className="audio-badge">
-                      <Mic size={18} />
-                    </div>
-                    <div>
-                      <p>Voice message</p>
-                      <span>For you, always</span>
-                    </div>
-                  </div>
-
-                  <div className="waveform" aria-hidden="true">
-                    {Array.from({ length: 24 }, (_, index) => (
-                      <span
-                        key={`wave-${index}`}
-                        className={voicePlaying ? 'active' : ''}
-                        style={{ height: `${18 + ((index * 17) % 46)}px`, animationDelay: `${index * 0.08}s` }}
-                      />
-                    ))}
-                  </div>
-
-                  <audio ref={voiceAudioRef} src={birthdayConfig.voiceMessage} preload="metadata" />
-
-                  <button
-                    type="button"
-                    className="play-button"
-                    aria-label={voicePlaying ? 'Pause voice message' : 'Play voice message'}
-                    onClick={() => setVoicePlaying((value) => !value)}
-                  >
-                    {voicePlaying ? <Pause size={18} /> : <Play size={18} />}
-                    {voicePlaying ? 'Pause' : 'Play voice message'}
-                  </button>
-                </div>
-              ) : null}
-
-              <button type="button" className="cta-button small" onClick={nextScreen}>
-                Our song <ArrowRight size={16} />
-              </button>
-            </motion.section>
-          )}
-
-          {screen === 9 && (
-            <motion.section
-              key="song"
-              className="scene music-screen"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="section-heading">
-                <p className="eyebrow">One song that reminds me of you...</p>
-                <h2>Our song</h2>
-              </div>
-
-              <div className="music-card">
-                <img className="song-artwork-image" src={songArtwork} alt="Our song artwork" />
-
-                <audio ref={musicAudioRef} src={birthdayConfig.music} preload="metadata" onEnded={() => setMusicPlaying(false)} />
-
-                <button
+        <section className="story-card gallery-card" id="memories" aria-labelledby="gallery-title">
+          <CardLabel number="5.">Photo Gallery</CardLabel>
+          <div className="gallery-heading">
+            <h2 id="gallery-title" className="handwritten">Our Memories <Heart size={19} /></h2>
+            <span className="photo-count">{galleryPhotos.length} PERSONAL PHOTOS</span>
+          </div>
+          <div className="polaroid-rail">
+            {displayedPhotos.map((photoIndex, cardPosition) => {
+              const photo = galleryPhotos[photoIndex]
+              return (
+                <motion.button
                   type="button"
-                  className="play-button"
-                  aria-label={musicPlaying ? 'Pause music' : 'Play music'}
-                  onClick={() => {
-                    if (musicPlaying) {
-                      musicAudioRef.current?.pause()
-                      setMusicPlaying(false)
-                    } else {
-                      setMuted(false)
-                      void musicAudioRef.current?.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false))
-                    }
-                  }}
+                  key={photo.src}
+                  className={`polaroid polaroid-${cardPosition + 1}`}
+                  onClick={() => setSelectedPhoto(photoIndex)}
+                  whileHover={{ y: -5, rotate: 0 }}
+                  whileTap={{ scale: 0.97 }}
+                  aria-label={`Open ${photo.caption}`}
                 >
-                  {musicPlaying ? <Pause size={18} /> : <Play size={18} />}
-                  {musicPlaying ? 'Pause' : 'Play'}
-                </button>
-
-                <div className="progress-bar" aria-hidden="true">
-                  <span style={{ width: musicPlaying ? '68%' : '18%' }} />
-                </div>
-              </div>
-
-              <button type="button" className="cta-button small" onClick={nextScreen}>
-                Final page <ArrowRight size={16} />
-              </button>
-            </motion.section>
-          )}
-
-          {screen === 10 && (
-            <motion.section
-              key="finale"
-              className="scene finale-screen"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+                  <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+                  <span>{photo.caption}</span>
+                </motion.button>
+              )
+            })}
+          </div>
+          <div className="gallery-controls">
+            <button
+              type="button"
+              className="round-arrow"
+              onClick={() => setGalleryStart((start) => (start - 1 + galleryPhotos.length) % galleryPhotos.length)}
+              aria-label="Show previous memory cards"
             >
-              <div className="finale-glow" aria-hidden="true" />
+              <ChevronLeft size={20} />
+            </button>
+            <span>{String(galleryStart + 1).padStart(2, '0')} / {galleryPhotos.length}</span>
+            <button
+              type="button"
+              className="round-arrow"
+              onClick={() => setGalleryStart((start) => (start + 1) % galleryPhotos.length)}
+              aria-label="Show next memory cards"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        </section>
 
-              <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="finale-intro">
-                After all these memories...
-              </motion.p>
-              <motion.h2 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                I hope we make many more memories.
-              </motion.h2>
-              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
-                HAPPY BIRTHDAY <span>{birthdayConfig.personName}</span> <Heart size={32} />
-              </motion.h1>
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="finale-signoff">
-                Made with <Heart size={14} /> just for you.
-              </motion.p>
-              <button type="button" className="cta-button small replay-button" onClick={replaySurprise}>
-                Replay my surprise <ArrowRight size={16} />
-              </button>
-              <div className="final-actions">
-                <button type="button" className="paper-action" onClick={() => void shareSurprise()}>Share the surprise</button>
-                <button type="button" className="paper-action" onClick={downloadBirthdayCard}>Save birthday card</button>
+        <section className="story-card voice-card" id="voice" aria-labelledby="voice-title">
+          <CardLabel number="6.">Voice Notes</CardLabel>
+          <div className="voice-content">
+            <div className="voice-character-placeholder">
+              <CharacterArtwork
+                character="levi"
+                className="levi-character-art"
+                fallback={<AssetPending>Captain Levi animation</AssetPending>}
+              />
+              <span className="levi-name">CAPTAIN<br />LEVI</span>
+              <span className="voice-note-sticker bob"><Music2 size={18} /></span>
+            </div>
+            <div className="voice-message-panel">
+              <p className="handwritten">Just a little voice<br />message for you...</p>
+              <div className="audio-placeholder">
+                <AudioPlaceholder />
+                <p>Personal voice recordings haven’t been added yet.</p>
               </div>
-            </motion.section>
-          )}
-        </AnimatePresence>
+              <span className="voice-caption">YOUR VOICE NOTES WILL GO HERE ♡</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="story-card letter-card" id="letter" aria-labelledby="letter-title">
+          <CardLabel number="7.">Personal Letter</CardLabel>
+          <div className="letter-layout">
+            <button
+              type="button"
+              className={`envelope${letterOpened ? ' opened' : ''}`}
+              onClick={() => setLetterOpened((opened) => !opened)}
+              aria-expanded={letterOpened}
+              aria-label={letterOpened ? 'Close personal letter' : 'Open personal letter'}
+            >
+              <span className="envelope-flap" />
+              <span className="envelope-seal">♥</span>
+            </button>
+            <div className="letter-paper">
+              <h2 id="letter-title" className="handwritten">To my favourite person... <Heart size={16} /></h2>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={letterOpened ? 'open' : 'closed'}
+                  initial={{ opacity: 0, y: 7 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="letter-copy"
+                >
+                  {letterOpened ? initialLetter : 'There is a letter waiting. Tap the envelope to open it.'}
+                </motion.p>
+              </AnimatePresence>
+              <span className="letter-signature">YOUR SIGNATURE GOES HERE</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="story-card final-card" id="final" aria-labelledby="final-title">
+          <CardLabel number="8.">Final Surprise</CardLabel>
+          <div className="final-scene">
+            <img className="final-heart-sticker" src={`${effects}/heart.svg`} alt="" aria-hidden="true" />
+            <p className="section-eyebrow">THE BIG FINISH</p>
+            <h2 id="final-title" className="neon-title">Happy Birthday!!</h2>
+            <p>May all your birthday wishes come true... <Heart size={16} fill="currentColor" /></p>
+            <div className="cast-pending-list">
+              <CharacterArtStrip
+                characters={finalCharacters}
+                className="character-art-strip final-cast-art"
+                fallback={<AssetPending>Shinchan · Black Clover · Blue Lock · Bleach · Baymax</AssetPending>}
+              />
+            </div>
+            <button type="button" className="pink-button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+              Replay the surprise <ArrowRight size={16} />
+            </button>
+          </div>
+        </section>
+
+        <section className="story-card date-card" id="date-pin" aria-labelledby="date-title">
+          <CardLabel number="9.">Date Pin</CardLabel>
+          <div className="date-paper">
+            <CalendarDays size={25} aria-hidden="true" />
+            <h2 id="date-title">Birthday<br />date</h2>
+            <p>ADD YOUR DATE</p>
+            <span>A special day<br />for a special you ♡</span>
+            <small>Date / PIN not provided yet</small>
+          </div>
+        </section>
       </div>
 
-      <div className="progress-indicator" aria-label="Story progress">
-        {screenSequence.map((dotIndex) => (
-          <span key={`dot-${dotIndex}`} className={screen === dotIndex ? 'active' : ''} />
-        ))}
-      </div>
+      <section className="music-dock" id="music" aria-label="Music players">
+        <div className="dock-title"><Music2 size={17} /><span>Birthday soundtrack</span></div>
+        <audio
+          controls
+          preload="none"
+          src={birthdayTrack}
+          onError={() => setAudioMessage('The birthday music file could not be loaded.')}
+        >
+          Your browser does not support audio playback.
+        </audio>
+        <audio
+          ref={backgroundAudioRef}
+          controls
+          preload="none"
+          src={ambientTrack}
+          onPlay={() => {
+            setBackgroundPlaying(true)
+            setAudioMessage('')
+          }}
+          onPause={() => setBackgroundPlaying(false)}
+          onError={() => setAudioMessage('The background music file could not be loaded.')}
+        >
+          Your browser does not support audio playback.
+        </audio>
+        <button type="button" className="dock-top" onClick={() => scrollTo('home')} aria-label="Back to top">
+          <ArrowDown size={16} />
+        </button>
+      </section>
+
+      <footer className="page-footer">
+        <span>MADE WITH <Heart size={13} fill="currentColor" /> FOR YOUR BIRTHDAY</span>
+        <span>PERSONAL PHOTOS · {galleryPhotos.length} MEMORIES</span>
+      </footer>
+
+      <AnimatePresence>
+        {selectedPhoto !== null && (
+          <motion.div
+            className="photo-lightbox"
+            role="presentation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setSelectedPhoto(null)
+            }}
+          >
+            <motion.div
+              className="lightbox-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Personal photo viewer"
+              initial={{ opacity: 0, scale: 0.94, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
+            >
+              <button
+                type="button"
+                className="lightbox-close"
+                ref={closePhotoButtonRef}
+                onClick={() => setSelectedPhoto(null)}
+                aria-label="Close photo viewer"
+              >
+                <X size={22} />
+              </button>
+              <button
+                type="button"
+                className="lightbox-arrow lightbox-prev"
+                onClick={() => changePhoto(-1)}
+                aria-label="Previous photo"
+              >
+                <ArrowLeft size={21} />
+              </button>
+              <figure>
+                <img
+                  src={galleryPhotos[selectedPhoto].src}
+                  alt={galleryPhotos[selectedPhoto].alt}
+                  onTouchStart={handlePhotoTouchStart}
+                  onTouchEnd={handlePhotoTouchEnd}
+                />
+                <figcaption>
+                  <span>{galleryPhotos[selectedPhoto].caption}</span>
+                  <small>{selectedPhoto + 1} of {galleryPhotos.length} · use arrows or swipe to browse</small>
+                </figcaption>
+              </figure>
+              <button
+                type="button"
+                className="lightbox-arrow lightbox-next"
+                onClick={() => changePhoto(1)}
+                aria-label="Next photo"
+              >
+                <ArrowRight size={21} />
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
+  )
+}
+
+function AudioPlaceholder() {
+  return (
+    <div className="audio-placeholder-icon" aria-hidden="true">
+      <span><Play size={16} fill="currentColor" /></span>
+      <span className="audio-wave">{Array.from({ length: 12 }, (_, index) => <i key={index} />)}</span>
+      <span className="audio-time">VOICE NOTE<br />PENDING</span>
     </div>
   )
 }
