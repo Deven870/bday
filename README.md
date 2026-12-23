@@ -46,16 +46,15 @@ The app renders one active experience at a time:
 5. Anime character selector
 6. Birthday celebration
 7. Personal photo gallery
-8. Voice notes and music
-9. Personal letter
-10. Final surprise
+8. Personal letter
+9. Final surprise
 
 Continue/Back controls and a Home/reset button navigate without reloading. The PIN screen cannot be skipped through the normal controls. Refreshing restarts at the entrance and requires the PIN again.
 
 ## Personal content and available media
 
 - All 32 personal JPEGs in `public/gallery/` remain mapped by `src/data/gallery.ts`. Captions stay editable placeholders because the supplied filenames do not describe the memories. Photos use `object-fit: contain`; the viewer supports previous/next, keyboard, and touch navigation.
-- Both original MP3 tracks remain in `public/`. The audio element remains mounted while navigating, with play/pause, seeking, time, track selection, and volume controls. Audio never autoplays. No personal voice recordings were supplied, and the Voice Notes screen says so.
+- Both MP3 tracks remain in `public/`. Anjaana Anjaani Ki Kahani is the only track exposed in the player and attempts to autoplay from the beginning; use the header sound button if the browser blocks autoplay. Tumse Hi Tumse remains in the audio configuration but is not exposed in the player.
 - The supplied confetti GIF and star/clover/heart effects are reused.
 - Anime Universe now has four duo cards, each with two supplied GIFs: Shinchan/Baymax, Asta/Gojo-Geto, Nezuko/Zenitsu, and Denki Kaminari/Taro Sakamoto. Selecting a character in a card shows their birthday message. Yuno, Noelle, Levi, Isagi, Bachira, Nagi, and Ichigo remain available as message-only choices because matching animated art was not supplied.
 - The Final Surprise shows the supplied Baymax GIF and the added `rihitk.gif` silhouette alongside the existing birthday message and controls.

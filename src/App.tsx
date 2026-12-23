@@ -8,9 +8,6 @@ import {
   Heart,
   Home,
   Mail,
-  Music2,
-  Pause,
-  Play,
   RotateCcw,
   Sparkles,
   Volume2,
@@ -36,7 +33,6 @@ const storyScreens = [
   { id: 'characters', label: 'Anime Universe' },
   { id: 'celebration', label: 'Birthday Celebration' },
   { id: 'gallery', label: 'Photo Gallery' },
-  { id: 'audio', label: 'Voice Notes & Music' },
   { id: 'letter', label: 'Personal Letter' },
   { id: 'final', label: 'Final Surprise' },
 ] as const
@@ -112,7 +108,6 @@ const characters: CharacterProfile[] = [
 
 const audioTracks = [
   { id: 'birthday', ...birthdayConfig.audio.birthday },
-  { id: 'ambient', ...birthdayConfig.audio.ambient },
 ] as const
 
 const finalArtwork: CharacterAssetId[] = ['baymax', 'rihitk']
@@ -121,7 +116,6 @@ const cameoCharacterPool: readonly CharacterAssetId[] = ['asta', 'nezuko', 'zeni
 type CardCameos = {
   game: CharacterAssetId
   celebration: CharacterAssetId
-  audio: CharacterAssetId
 }
 
 function pickCardCameos(): CardCameos {
@@ -129,22 +123,14 @@ function pickCardCameos(): CardCameos {
   const pick = (): CharacterAssetId => {
     const index = Math.floor(Math.random() * remainingCharacters.length)
     const [character] = remainingCharacters.splice(index, 1)
-    if (!character) throw new Error('The card cameo pool must contain at least three available GIFs.')
+    if (!character) throw new Error('The card cameo pool must contain at least two available GIFs.')
     return character
   }
 
   return {
     game: pick(),
     celebration: pick(),
-    audio: pick(),
   }
-}
-
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds)) return '0:00'
-  const minutes = Math.floor(seconds / 60)
-  const remainingSeconds = Math.floor(seconds % 60).toString().padStart(2, '0')
-  return `${minutes}:${remainingSeconds}`
 }
 
 function App() {
@@ -165,14 +151,11 @@ function App() {
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [letterOpened, setLetterOpened] = useState(false)
   const [finalMessageRevealed, setFinalMessageRevealed] = useState(false)
-  const [activeTrack, setActiveTrack] = useState(0)
   const [audioPlaying, setAudioPlaying] = useState(false)
-  const [audioVolume, setAudioVolume] = useState(0.7)
-  const [audioTime, setAudioTime] = useState(0)
-  const [audioDuration, setAudioDuration] = useState(0)
   const [audioError, setAudioError] = useState('')
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const autoplayAttempted = useRef(false)
   const pinTimerRef = useRef<number | null>(null)
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null)
   const galleryOpenRef = useRef<HTMLButtonElement | null>(null)
@@ -180,7 +163,7 @@ function App() {
 
   const screenIndex = storyScreens.findIndex(({ id }) => id === activeScreen)
   const currentCharacter = characters.find(({ id }) => id === selectedCharacter) ?? characters[1]
-  const currentAudio = audioTracks[activeTrack]
+  const currentAudio = audioTracks[0]
   const currentPhoto = galleryPhotos[galleryIndex]
 
   const selectCharacter = (character: CharacterAssetId) => {
@@ -193,9 +176,23 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (autoplayAttempted.current) return
+    autoplayAttempted.current = true
+
     const audio = audioRef.current
-    if (audio) audio.volume = audioVolume
-  }, [audioVolume])
+    if (!audio) return
+    audio.currentTime = 0
+    audio.volume = 0.7
+
+    void audio.play().catch((error: unknown) => {
+      setAudioPlaying(false)
+      setAudioError(
+        error instanceof DOMException && error.name === 'NotAllowedError'
+          ? 'Autoplay was blocked by your browser. Press Play to start the track.'
+          : 'The track could not be started automatically. Press Play to try again.',
+      )
+    })
+  }, [])
 
   useEffect(() => {
     if (!confettiVisible) return
@@ -357,24 +354,6 @@ function App() {
     }
   }
 
-  const selectTrack = (index: number) => {
-    if (index === activeTrack) return
-    audioRef.current?.pause()
-    if (audioRef.current) audioRef.current.currentTime = 0
-    setAudioPlaying(false)
-    setAudioTime(0)
-    setAudioDuration(0)
-    setAudioError('')
-    setActiveTrack(index)
-  }
-
-  const seekAudio = (value: string) => {
-    const time = Number(value)
-    if (!Number.isFinite(time)) return
-    if (audioRef.current) audioRef.current.currentTime = time
-    setAudioTime(time)
-  }
-
   const handlePhotoTouchStart = (event: React.TouchEvent<HTMLImageElement>) => {
     touchStartX.current = event.touches[0]?.clientX ?? null
   }
@@ -421,11 +400,12 @@ function App() {
           type="button"
           className="sound-toggle"
           onClick={() => void toggleAudio()}
-          aria-label={audioPlaying ? 'Pause birthday music' : 'Play birthday music'}
+          title={audioError || (audioPlaying ? 'Pause birthday music' : 'Play birthday music')}
+          aria-label={audioError || (audioPlaying ? 'Pause birthday music' : 'Play birthday music')}
           aria-pressed={audioPlaying}
         >
           {audioPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          <span>{audioPlaying ? 'Sound on' : 'Sound off'}</span>
+          <span>{audioPlaying ? 'Sound on' : audioError ? 'Tap to start' : 'Sound off'}</span>
         </button>
       </header>
 
@@ -714,73 +694,6 @@ function App() {
               </div>
             )}
 
-            {activeScreen === 'audio' && (
-              <div className="audio-experience">
-                <div className="audio-heading">
-                  <div className="screen-icon"><Music2 size={22} /></div>
-                  <p className="eyebrow">A SOUNDTRACK FOR YOUR DAY</p>
-                  <h1 id="audio-title" className="screen-title">Voice Notes &amp; Music</h1>
-                  <p className="screen-description">Your supplied birthday tracks are ready. Personal voice recordings have not been added yet.</p>
-                </div>
-                <div className="audio-player">
-                  <div className="track-art">
-                    <CharacterArtwork character={cardCameos.audio} className="audio-cameo-art" loading="lazy" />
-                  </div>
-                  <div className="track-details">
-                    <span className="eyebrow">{currentAudio.id === 'birthday' ? 'BIRTHDAY TRACK' : 'AMBIENT TRACK'}</span>
-                    <strong>{currentAudio.label}</strong>
-                  </div>
-                  <div className="track-selection" role="group" aria-label="Choose a music track">
-                    {audioTracks.map((track, index) => (
-                      <button
-                        type="button"
-                        key={track.id}
-                        className={activeTrack === index ? 'selected' : ''}
-                        aria-pressed={activeTrack === index}
-                        onClick={() => selectTrack(index)}
-                      >
-                        {index + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="audio-seek">
-                    <input
-                      type="range"
-                      min="0"
-                      max={audioDuration || 0}
-                      step="1"
-                      value={Math.min(audioTime, audioDuration || 0)}
-                      onChange={(event) => seekAudio(event.currentTarget.value)}
-                      aria-label="Track playback position"
-                      disabled={!audioDuration}
-                    />
-                    <div><span>{formatTime(audioTime)}</span><span>{formatTime(audioDuration)}</span></div>
-                  </div>
-                  <div className="audio-controls">
-                    <button type="button" className="play-button" onClick={() => void toggleAudio()} aria-label={audioPlaying ? 'Pause track' : 'Play track'}>
-                      {audioPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
-                    </button>
-                    <label className="volume-control">
-                      {audioVolume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}
-                      <span className="sr-only">Volume</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={audioVolume}
-                        onChange={(event) => setAudioVolume(Number(event.currentTarget.value))}
-                        aria-label="Music volume"
-                      />
-                    </label>
-                  </div>
-                </div>
-                <p className="audio-status" role="status" aria-live="polite">
-                  {audioError || (audioPlaying ? 'Music is playing. Sound stays available as you move through the story.' : 'Music will only play when you press the play button.')}
-                </p>
-              </div>
-            )}
-
             {activeScreen === 'letter' && (
               <div className={`letter-experience${letterOpened ? ' letter-opened' : ''}`}>
                 <p className="eyebrow">A NOTE, JUST FOR YOU</p>
@@ -881,9 +794,6 @@ function App() {
         preload="none"
         onPlay={() => setAudioPlaying(true)}
         onPause={() => setAudioPlaying(false)}
-        onTimeUpdate={(event) => setAudioTime(event.currentTarget.currentTime)}
-        onLoadedMetadata={(event) => setAudioDuration(event.currentTarget.duration)}
-        onDurationChange={(event) => setAudioDuration(event.currentTarget.duration)}
         onEnded={() => setAudioPlaying(false)}
         onError={() => {
           setAudioPlaying(false)

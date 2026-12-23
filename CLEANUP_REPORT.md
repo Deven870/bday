@@ -25,7 +25,7 @@ The sequential AnimeVerse app is now merged into the GitHub-connected `bday` rep
 
 - Added `src/data/birthdayConfig.ts` to separate existing messages, letter copy/signature, audio paths/labels, blank recipient/date fields, and the requested PIN from the JSX. Existing personal content remains blank/unconfigured where it was not supplied.
 - Kept gallery captions in `src/data/gallery.ts` and character metadata in `src/data/characterAssets.ts`; added `src/data/pinValidation.ts` so PIN logic is separate from presentation.
-- Rebuilt `src/App.tsx` around the requested ten-screen sequence: Entrance → Birthday PIN → Gojo Reveal → YES/NO → Anime Universe → Celebration → Gallery → Voice Notes & Music → Letter → Final Surprise. `AnimatePresence` transitions between active screens; Back/Continue and Home controls preserve the gate; refresh restarts at Entrance.
+- Rebuilt `src/App.tsx` around the nine-screen sequence: Entrance → Birthday PIN → Gojo Reveal → YES/NO → Anime Universe → Celebration → Gallery → Letter → Final Surprise. `AnimatePresence` transitions between active screens; Back/Continue and Home controls preserve the gate; refresh restarts at Entrance.
 - Replaced the old multi-card stylesheet with responsive, single-screen layouts using the purple/midnight, neon-pink, lavender, and galaxy identity. Reduced-motion preferences are respected.
 - Added `src/components/CharacterArtwork.tsx` for Vite-imported artwork with accurate alt text and explicit notices when artwork was not supplied.
 - Added `bday-10ky.onrender.com` to the Vite dev-server and preview host allowlists, set both hosts to `0.0.0.0`, and preserved the previous preview hostname entries.
