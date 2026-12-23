@@ -35,6 +35,6 @@ const galleryFiles = [
 
 export const galleryPhotos = galleryFiles.map((file, index) => ({
   src: `/gallery/${encodeURIComponent(file)}`,
-  alt: `Personal gallery photo ${index + 1}`,
-  caption: `Memory ${String(index + 1).padStart(2, '0')} — add your caption`,
+  alt: `Personal gallery photo }`,
+  caption: `Memory which forever remains`,
 }))
