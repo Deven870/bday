@@ -39,7 +39,7 @@ No matter how life changes, how old we grow, or how far apart we are, you'll alw
 I love you, bro, more than words could ever describe. Here's to growing old together and never outgrowing our friendship.
 
 *Happy Birthday, my forever person! 🫶🏻*`,
-    
+    signature: ':-)',
   },
   finalMessage: 'May all your birthday wishes come true... AND have a blast of happiness and joy on your special day! 🎉🎂  wishes from your little devilbro',
   date: {
