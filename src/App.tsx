@@ -118,6 +118,28 @@ type CardCameos = {
   celebration: CharacterAssetId
 }
 
+type Countdown = {
+  days: number
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+const getCountdown = (): Countdown => {
+  const now = new Date()
+  let birthday = new Date(now.getFullYear(), 11, 24, 0, 0, 0)
+  if (now.getTime() >= birthday.getTime()) birthday = new Date(now.getFullYear() + 1, 11, 24, 0, 0, 0)
+  const remaining = Math.max(0, birthday.getTime() - now.getTime())
+  const totalSeconds = Math.floor(remaining / 1000)
+
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+  }
+}
+
 function pickCardCameos(): CardCameos {
   const remainingCharacters = [...cameoCharacterPool]
   const pick = (): CharacterAssetId => {
@@ -151,6 +173,9 @@ function App() {
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [letterOpened, setLetterOpened] = useState(false)
   const [finalMessageRevealed, setFinalMessageRevealed] = useState(false)
+  const [countdown, setCountdown] = useState(getCountdown)
+  const [giftOpened, setGiftOpened] = useState(false)
+  const [cakeCut, setCakeCut] = useState(false)
   const [audioPlaying, setAudioPlaying] = useState(false)
   const [audioError, setAudioError] = useState('')
 
@@ -192,6 +217,13 @@ function App() {
           : 'The track could not be started automatically. Press Play to try again.',
       )
     })
+  }, [])
+
+  useEffect(() => {
+    const updateCountdown = () => setCountdown(getCountdown())
+    updateCountdown()
+    const interval = window.setInterval(updateCountdown, 1000)
+    return () => window.clearInterval(interval)
   }, [])
 
   useEffect(() => {
@@ -268,6 +300,8 @@ function App() {
     setLightboxOpen(false)
     setLetterOpened(false)
     setFinalMessageRevealed(false)
+    setGiftOpened(false)
+    setCakeCut(false)
     setConfettiVisible(false)
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
   }
@@ -375,6 +409,9 @@ function App() {
         <span className="cosmic-star star-b">✧</span>
         <span className="cosmic-star star-c">✦</span>
         <span className="cosmic-star star-d">✧</span>
+        <span className="sakura-petal petal-a">❀</span>
+        <span className="sakura-petal petal-b">❀</span>
+        <span className="sakura-petal petal-c">✿</span>
       </div>
 
       <header className="topbar">
@@ -437,6 +474,19 @@ function App() {
                   <p className="handwritten greeting-line">HEY <em>YOU!!</em></p>
                   <h1 id="entrance-title" className="display-title">Stop right there...</h1>
                   <p className="screen-description">A tiny surprise has been waiting just for you.</p>
+                  <div className="birthday-countdown" aria-label="Countdown to 24 December">
+                    {[
+                      ['DAYS', countdown.days],
+                      ['HRS', countdown.hours],
+                      ['MIN', countdown.minutes],
+                      ['SEC', countdown.seconds],
+                    ].map(([label, value]) => (
+                      <span key={String(label)}>
+                        <strong>{String(value).padStart(2, '0')}</strong>
+                        <small>{label}</small>
+                      </span>
+                    ))}
+                  </div>
                   <button type="button" className="primary-button" onClick={() => goTo('pin')}>
                     OPEN YOUR BIRTHDAY SURPRISE <Heart size={17} fill="currentColor" />
                   </button>
@@ -629,8 +679,20 @@ function App() {
                   <button type="button" className="primary-button" onClick={wishMade ? () => setCandlesLit([true, true, true]) : makeWish}>
                     {wishMade ? 'LIGHT THE CANDLES AGAIN' : 'MAKE A WISH'} <Sparkles size={16} />
                   </button>
+                  <button
+                    type="button"
+                    className="secondary-button cut-cake-button"
+                    onClick={() => {
+                      setCakeCut(true)
+                      setCandlesLit([false, false, false])
+                      setWishMade(true)
+                      playConfetti()
+                    }}
+                  >
+                    {cakeCut ? 'CAKE CUT AGAIN' : 'CUT THE CAKE'} <Heart size={16} />
+                  </button>
                 </div>
-                <div className="cake-scene">
+                <div className={`cake-scene${cakeCut ? ' cake-cut' : ''}`}>
                   <div className="cake" aria-label="Birthday cake with three candles">
                     <div className="candles">
                       {candlesLit.map((lit, index) => (
@@ -738,6 +800,21 @@ function App() {
                     <CharacterArtwork key={character} character={character} className="final-character-art" />
                   ))}
                 </div>
+                <button
+                  type="button"
+                  className={`gift-box${giftOpened ? ' opened' : ''}`}
+                  onClick={() => {
+                    setGiftOpened(true)
+                    playConfetti()
+                  }}
+                  aria-expanded={giftOpened}
+                  aria-label={giftOpened ? 'Birthday gift opened' : 'Open your birthday gift'}
+                >
+                  <span className="gift-lid" aria-hidden="true" />
+                  <span className="gift-bow" aria-hidden="true">✦</span>
+                  <span className="gift-body" aria-hidden="true" />
+                  {giftOpened && <strong>YOU ARE MY FAVORITE PERSON</strong>}
+                </button>
                 <AnimatePresence>
                   {finalMessageRevealed && (
                     <motion.p
@@ -751,9 +828,19 @@ function App() {
                   )}
                 </AnimatePresence>
                 <div className="final-actions">
-                  <button type="button" className="primary-button" onClick={() => setFinalMessageRevealed((revealed) => !revealed)}>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => setFinalMessageRevealed((revealed) => !revealed)}
+                    disabled={!wishMade || !letterOpened}
+                  >
                     {finalMessageRevealed ? 'HIDE THE LAST MESSAGE' : 'ONE LAST SURPRISE'} <Heart size={16} />
                   </button>
+                  {(!wishMade || !letterOpened) && (
+                    <p className="final-lock-status" role="status">
+                      Finish the cake wish and letter to unlock this.
+                    </p>
+                  )}
                   <button type="button" className="text-button" onClick={resetJourney}>
                     REPLAY THE STORY <RotateCcw size={14} />
                   </button>
