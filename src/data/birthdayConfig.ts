@@ -14,8 +14,6 @@ export const birthdayConfig = {
   },
   blackCloverGreetings: {
     asta: { name: 'Asta', line: 'No giving up! This birthday is going to be legendary!' },
-    yuno: { name: 'Yuno', line: 'May your next year soar higher than the wind.' },
-    noelle: { name: 'Noelle', line: 'A tidal wave of birthday wishes, coming right up.' },
   },
   celebration: {
     wish: 'Wishing you a day full of magic, laughter, and all your favorite things.',

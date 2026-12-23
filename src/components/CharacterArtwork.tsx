@@ -15,8 +15,8 @@ export default function CharacterArtwork({ character, className = '', loading = 
 
   if (!source) {
     return (
-      <div className={`art-unavailable ${className}`} role="status">
-        <span>{asset.name} artwork has not been supplied.</span>
+      <div className={`art-load-error ${className}`} role="status">
+        <span>Unable to load the supplied {asset.name} artwork.</span>
       </div>
     )
   }

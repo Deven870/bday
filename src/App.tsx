@@ -67,55 +67,6 @@ const characters: CharacterProfile[] = [
     reaction: 'Asta is powering up a birthday spell. Never give up!',
   },
   {
-    id: 'yuno',
-    name: 'Yuno',
-    series: 'BLACK CLOVER',
-    greeting: birthdayConfig.blackCloverGreetings.yuno.line,
-    reaction: 'A gentle wind carries Yuno’s birthday wishes your way.',
-  },
-  {
-    id: 'noelle',
-    name: 'Noelle',
-    series: 'BLACK CLOVER',
-    greeting: birthdayConfig.blackCloverGreetings.noelle.line,
-    reaction: 'Noelle sends a wave of birthday wishes.',
-  },
-  {
-    id: 'levi',
-    name: 'Captain Levi',
-    series: 'ATTACK ON TITAN',
-    greeting: 'Keep the day tidy, save room for cake, and enjoy your birthday.',
-    reaction: 'Captain Levi has inspected the celebration. It passes.',
-  },
-  {
-    id: 'isagi',
-    name: 'Isagi',
-    series: 'BLUE LOCK',
-    greeting: 'This is your moment. Make today a winning one.',
-    reaction: 'Isagi has found the perfect play: celebrate you.',
-  },
-  {
-    id: 'bachira',
-    name: 'Bachira',
-    series: 'BLUE LOCK',
-    greeting: 'Let the birthday fun run wild!',
-    reaction: 'Bachira is bringing playful energy to the party.',
-  },
-  {
-    id: 'nagi',
-    name: 'Nagi',
-    series: 'BLUE LOCK',
-    greeting: 'A birthday sounds like a good excuse to relax and eat cake.',
-    reaction: 'Nagi votes for a low-effort, high-cake celebration.',
-  },
-  {
-    id: 'ichigo',
-    name: 'Ichigo Kurosaki',
-    series: 'BLEACH',
-    greeting: 'Protect the cake. Your birthday celebration starts now.',
-    reaction: 'Ichigo is ready to defend the birthday cake.',
-  },
-  {
     id: 'baymax',
     name: 'Baymax',
     series: 'BIG HERO 6',
@@ -159,15 +110,35 @@ const characters: CharacterProfile[] = [
   },
 ]
 
-const squadCharacterIds = new Set(animeSquadCards.flatMap(({ characters: ids }) => ids))
-const additionalCharacters = characters.filter(({ id }) => !squadCharacterIds.has(id))
-
 const audioTracks = [
   { id: 'birthday', ...birthdayConfig.audio.birthday },
   { id: 'ambient', ...birthdayConfig.audio.ambient },
 ] as const
 
 const finalArtwork: CharacterAssetId[] = ['baymax', 'rihitk']
+const cameoCharacterPool: readonly CharacterAssetId[] = ['asta', 'nezuko', 'zenitsu', 'denki', 'sakamoto']
+
+type CardCameos = {
+  game: CharacterAssetId
+  celebration: CharacterAssetId
+  audio: CharacterAssetId
+}
+
+function pickCardCameos(): CardCameos {
+  const remainingCharacters = [...cameoCharacterPool]
+  const pick = (): CharacterAssetId => {
+    const index = Math.floor(Math.random() * remainingCharacters.length)
+    const [character] = remainingCharacters.splice(index, 1)
+    if (!character) throw new Error('The card cameo pool must contain at least three available GIFs.')
+    return character
+  }
+
+  return {
+    game: pick(),
+    celebration: pick(),
+    audio: pick(),
+  }
+}
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds)) return '0:00'
@@ -185,6 +156,7 @@ function App() {
   const [pinChecking, setPinChecking] = useState(false)
   const [noAttempts, setNoAttempts] = useState(0)
   const [selectedCharacter, setSelectedCharacter] = useState<CharacterAssetId>('asta')
+  const [cardCameos] = useState(pickCardCameos)
   const [characterReacted, setCharacterReacted] = useState(false)
   const [candlesLit, setCandlesLit] = useState([true, true, true])
   const [wishMade, setWishMade] = useState(false)
@@ -585,6 +557,7 @@ function App() {
                 <p className="eyebrow">THE SQUAD HAS A QUESTION</p>
                 <h1 id="game-title" className="handwritten game-intro">I have made something<br />for you...</h1>
                 <p className="game-prompt">Do you wanna see it?</p>
+                <CharacterArtwork character={cardCameos.game} className="card-cameo game-cameo" loading="lazy" />
                 <div className="game-actions">
                   <motion.button
                     type="button"
@@ -659,53 +632,6 @@ function App() {
                     </article>
                   ))}
                 </div>
-                {additionalCharacters.length > 0 && (
-                  <section className="additional-character-messages" aria-labelledby="more-character-messages">
-                    <h2 id="more-character-messages" className="additional-character-title">More character messages</h2>
-                    <p className="character-art-note">
-                      These characters have birthday messages, but no matching animated artwork was supplied.
-                    </p>
-                    <div className="character-selector" role="group" aria-label="Characters with messages only">
-                      {additionalCharacters.map((character) => (
-                        <button
-                          type="button"
-                          key={character.id}
-                          className={selectedCharacter === character.id ? 'selected' : ''}
-                          aria-pressed={selectedCharacter === character.id}
-                          onClick={() => selectCharacter(character.id)}
-                        >
-                          {character.name}
-                        </button>
-                      ))}
-                    </div>
-                    {!squadCharacterIds.has(selectedCharacter) && (
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={selectedCharacter}
-                          className="character-message"
-                          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
-                          transition={{ duration: motionDuration }}
-                        >
-                          <p className="eyebrow">{currentCharacter.series}</p>
-                          <h3>{currentCharacter.name}</h3>
-                          <p className="character-dialogue" aria-live="polite">
-                            {characterReacted ? currentCharacter.reaction : currentCharacter.greeting}
-                          </p>
-                          <button
-                            type="button"
-                            className="secondary-button greeting-button"
-                            onClick={() => setCharacterReacted((reacted) => !reacted)}
-                          >
-                            {characterReacted ? 'HEAR THE GREETING AGAIN' : 'GET A BIRTHDAY GREETING'}
-                            <Sparkles size={15} />
-                          </button>
-                        </motion.div>
-                      </AnimatePresence>
-                    )}
-                  </section>
-                )}
               </div>
             )}
 
@@ -718,6 +644,7 @@ function App() {
                   <p className="wish-status" aria-live="polite">
                     {wishMade ? 'Your birthday wish is on its way!' : 'Tap each candle, then make a wish.'}
                   </p>
+                  <CharacterArtwork character={cardCameos.celebration} className="card-cameo celebration-cameo" loading="lazy" />
                   <button type="button" className="primary-button" onClick={wishMade ? () => setCandlesLit([true, true, true]) : makeWish}>
                     {wishMade ? 'LIGHT THE CANDLES AGAIN' : 'MAKE A WISH'} <Sparkles size={16} />
                   </button>
@@ -796,7 +723,9 @@ function App() {
                   <p className="screen-description">Your supplied birthday tracks are ready. Personal voice recordings have not been added yet.</p>
                 </div>
                 <div className="audio-player">
-                  <div className="track-art"><Music2 size={28} /></div>
+                  <div className="track-art">
+                    <CharacterArtwork character={cardCameos.audio} className="audio-cameo-art" loading="lazy" />
+                  </div>
                   <div className="track-details">
                     <span className="eyebrow">{currentAudio.id === 'birthday' ? 'BIRTHDAY TRACK' : 'AMBIENT TRACK'}</span>
                     <strong>{currentAudio.label}</strong>

@@ -4,7 +4,6 @@ import baymaxHug from './anime/GOJO/big-hero-six-hug.gif'
 import denkiAnimation from './anime/my-hero-academia-boku-no-hero-academia.gif'
 import gojoAnimation from './anime/GOJO/gojo-e-geto-geto.gif'
 import nezukoAnimation from './anime/gun-demon-slayer.gif'
-import leviPortrait from './anime/levi/images.jpeg'
 import rihitkAnimation from './anime/rihitk.gif'
 import sakamotoAnimation from './anime/sakamoto-sakamoto-days.gif'
 import shinchanAnimation from './anime/shinchan/ketawa-love.gif'
@@ -14,14 +13,7 @@ import zenitsuAnimation from './anime/GOJO/zenitsu-agatsuma-zenitsu.gif'
 export type CharacterAssetId =
   | 'shinchan'
   | 'asta'
-  | 'yuno'
-  | 'noelle'
   | 'gojo'
-  | 'levi'
-  | 'isagi'
-  | 'bachira'
-  | 'nagi'
-  | 'ichigo'
   | 'baymax'
   | 'nezuko'
   | 'zenitsu'
@@ -33,7 +25,7 @@ type CharacterAsset = {
   name: string
   alt: string
   fallbackAlt: string
-  src: string | null
+  src: string
   fallbackSrc: string | null
 }
 
@@ -52,60 +44,11 @@ export const characterAssets: Record<CharacterAssetId, CharacterAsset> = {
     src: astaAnimation,
     fallbackSrc: astaStill,
   },
-  yuno: {
-    name: 'Yuno',
-    alt: 'Yuno surrounded by wind magic',
-    fallbackAlt: 'Yuno surrounded by wind magic',
-    src: null,
-    fallbackSrc: null,
-  },
-  noelle: {
-    name: 'Noelle',
-    alt: 'Noelle using water magic',
-    fallbackAlt: 'Noelle using water magic',
-    src: null,
-    fallbackSrc: null,
-  },
   gojo: {
     name: 'Gojo Satoru',
     alt: 'Animated scene featuring Gojo Satoru and Suguru Geto',
     fallbackAlt: 'Animated scene featuring Gojo Satoru and Suguru Geto',
     src: gojoAnimation,
-    fallbackSrc: null,
-  },
-  levi: {
-    name: 'Captain Levi',
-    alt: 'Captain Levi portrait',
-    fallbackAlt: 'Captain Levi portrait',
-    src: leviPortrait,
-    fallbackSrc: null,
-  },
-  isagi: {
-    name: 'Isagi',
-    alt: 'Isagi celebrating a goal',
-    fallbackAlt: 'Isagi celebrating a goal',
-    src: null,
-    fallbackSrc: null,
-  },
-  bachira: {
-    name: 'Bachira',
-    alt: 'Bachira bouncing playfully',
-    fallbackAlt: 'Bachira bouncing playfully',
-    src: null,
-    fallbackSrc: null,
-  },
-  nagi: {
-    name: 'Nagi',
-    alt: 'Nagi relaxing sleepily',
-    fallbackAlt: 'Nagi relaxing sleepily',
-    src: null,
-    fallbackSrc: null,
-  },
-  ichigo: {
-    name: 'Ichigo',
-    alt: 'Ichigo making a dramatic entrance',
-    fallbackAlt: 'Ichigo making a dramatic entrance',
-    src: null,
     fallbackSrc: null,
   },
   baymax: {

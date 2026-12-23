@@ -325,24 +325,17 @@ button:disabled { cursor: not-allowed !important; opacity: 0.46; }
 .squad-character-button:hover { transform: translateY(-2px); }
 .squad-character-button.selected { border-color: rgb(255 105 205 / 70%); background: rgb(255 69 188 / 10%); box-shadow: 0 0 0.8rem rgb(255 69 188 / 13%); }
 .squad-character-gif { display: block; width: 100%; height: clamp(6.7rem, 12vw, 8.5rem); object-fit: contain; filter: drop-shadow(0 0 0.7rem rgb(177 98 255 / 22%)); }
-.art-unavailable { display: grid; width: min(82%, 18rem); min-height: 10rem; place-items: center; padding: 1rem; border: 1px dashed rgb(217 116 255 / 43%); border-radius: 1rem; color: #d9c3e8; background: rgb(255 255 255 / 3%); font-size: 0.8rem; line-height: 1.5; text-align: center; }
+.art-load-error { display: grid; min-width: 0; min-height: 2rem; place-items: center; color: #f3c6d9; font-size: 0.64rem; line-height: 1.4; text-align: center; }
 .squad-character-button > span { font-size: 0.64rem; font-weight: 800; line-height: 1.2; text-align: center; }
 .squad-message { margin: 0.7rem 0 0.1rem; text-align: center; }
 .squad-message .eyebrow { margin-bottom: 0.35rem; }
 .squad-message .character-dialogue { min-height: 0; margin: 0.45rem auto 0.7rem; font-size: 0.82rem; }
 .squad-message .greeting-button { margin: 0 auto; }
-.additional-character-messages { margin-top: 1rem; text-align: center; }
-.additional-character-title { margin: 0 0 0.35rem; color: #f2e3fa; font-size: 0.95rem; }
-.character-art-note { max-width: 34rem; margin: 0 auto 0.65rem; color: #cbb2d8; font-size: 0.68rem; line-height: 1.45; }
-.character-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 0.45rem; margin: 0 auto 1rem; }
-.character-selector button { min-width: 0; min-height: 2.35rem; padding: 0.5rem 0.65rem; border: 1px solid rgb(209 132 255 / 34%); border-radius: 999px; color: #e9dcf1; background: rgb(255 255 255 / 4%); cursor: pointer; font-size: 0.68rem !important; font-weight: 800 !important; line-height: 1.15; transition: color 140ms ease, border-color 140ms ease, background 140ms ease; }
-.character-selector button:hover,
-.character-selector button.selected { border-color: var(--space-pink-soft); color: #fff; background: rgb(255 69 188 / 14%); box-shadow: 0 0 0.8rem rgb(255 69 188 / 13%); }
-.character-message { display: flex; width: min(100%, 38rem); min-width: 0; flex-direction: column; align-items: center; justify-content: center; margin: 0.75rem auto; padding: 0.65rem 0; text-align: center; }
-.character-message .eyebrow { margin-bottom: 0.5rem; }
-.character-message h3 { margin: 0; color: #fff3ff; font-size: clamp(1.2rem, 2.4vw, 1.65rem); line-height: 1.2; }
 .character-dialogue { max-width: 30rem; min-height: 3.5rem; margin: 0.9rem 0 1.1rem; color: #e4d5ef; font-family: 'Segoe Print', 'Bradley Hand', cursive; font-size: clamp(0.92rem, 1.5vw, 1.13rem); line-height: 1.6; }
 .greeting-button { min-height: 2.55rem; font-size: 0.65rem !important; }
+.card-cameo { display: block; width: clamp(4.5rem, 11vw, 6.5rem); height: clamp(4.5rem, 11vw, 6.5rem); margin: 0.2rem auto 0.7rem; object-fit: contain; filter: drop-shadow(0 0 0.7rem rgb(177 98 255 / 30%)); animation: character-float 3.2s ease-in-out infinite; }
+.celebration-cameo { width: 5rem; height: 5rem; margin: 0.15rem auto 0.65rem; }
+.audio-cameo-art { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .celebration-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.95fr); align-items: center; gap: clamp(1rem, 5vw, 4rem); }
 .celebration-copy .screen-description { margin-bottom: 0.75rem; }
@@ -501,12 +494,11 @@ button:disabled { cursor: not-allowed !important; opacity: 0.46; }
   .birthday-title { font-size: clamp(2.3rem, 12vw, 3.7rem); }
   .game-intro { font-size: clamp(1.2rem, 6vw, 1.65rem); }
   .game-prompt { font-size: clamp(1.35rem, 7vw, 2.1rem); }
-  .character-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
-  .character-selector button { min-height: 2.2rem; padding: 0.4rem 0.3rem; font-size: 0.57rem !important; }
   .character-squad-grid { grid-template-columns: 1fr; gap: 0.65rem; }
   .squad-character-gif { height: clamp(7rem, 26vw, 9rem); }
-  .character-message { align-items: center; text-align: center; }
   .character-dialogue { min-height: 0; margin: 0.6rem 0 0.85rem; font-size: 0.86rem; }
+  .card-cameo { width: 4.5rem; height: 4.5rem; }
+  .celebration-cameo { width: 4rem; height: 4rem; }
   .greeting-button { min-height: 2.35rem; font-size: 0.55rem !important; }
   .cake-scene { min-height: 14rem; }
   .cake { transform: scale(0.77); }
@@ -540,7 +532,6 @@ button:disabled { cursor: not-allowed !important; opacity: 0.46; }
   .sound-toggle span { display: none; }
   .screen-entrance { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 0.62fr); gap: 0.3rem; padding: 0.85rem; }
   .entrance-copy .primary-button { font-size: 0.52rem !important; }
-  .character-selector button { font-size: 0.52rem !important; }
   .lightbox-close { width: 2.25rem; }
 }
 
