@@ -178,8 +178,13 @@ function App() {
   const [cakeCut, setCakeCut] = useState(false)
   const [audioPlaying, setAudioPlaying] = useState(false)
   const [audioError, setAudioError] = useState('')
+  const [recordingPlaying, setRecordingPlaying] = useState(false)
+  const [recordingError, setRecordingError] = useState('')
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const letterRecordingRef = useRef<HTMLAudioElement | null>(null)
+  const recordingSessionStartedRef = useRef(false)
+  const resumeMusicAfterRecordingRef = useRef(false)
   const autoplayAttempted = useRef(false)
   const pinTimerRef = useRef<number | null>(null)
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null)
@@ -264,6 +269,7 @@ function App() {
   const goTo = (screen: ScreenId) => {
     const targetIndex = storyScreens.findIndex(({ id }) => id === screen)
     if (targetIndex > 1 && !unlocked) return
+    if (activeScreen === 'letter' && screen !== 'letter') stopLetterRecording()
     setActiveScreen(screen)
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
   }
@@ -271,6 +277,30 @@ function App() {
   const goBack = () => {
     if (screenIndex <= 0) return
     goTo(storyScreens[screenIndex - 1].id)
+  }
+
+  const resumeMusicAfterRecording = () => {
+    const shouldResume = resumeMusicAfterRecordingRef.current
+    resumeMusicAfterRecordingRef.current = false
+    recordingSessionStartedRef.current = false
+    if (!shouldResume) return
+
+    const audio = audioRef.current
+    if (!audio) return
+    void audio.play().catch(() => {
+      setAudioPlaying(false)
+      setAudioError('Birthday music could not be resumed after the voice recording.')
+    })
+  }
+
+  const stopLetterRecording = () => {
+    const recording = letterRecordingRef.current
+    if (recording) {
+      if (!recording.paused) recording.pause()
+      recording.currentTime = 0
+    }
+    setRecordingPlaying(false)
+    resumeMusicAfterRecording()
   }
 
   const goNext = () => {
@@ -283,6 +313,11 @@ function App() {
 
   const resetJourney = () => {
     if (pinTimerRef.current !== null) window.clearTimeout(pinTimerRef.current)
+    letterRecordingRef.current?.pause()
+    if (letterRecordingRef.current) letterRecordingRef.current.currentTime = 0
+    recordingSessionStartedRef.current = false
+    resumeMusicAfterRecordingRef.current = false
+    setRecordingPlaying(false)
     audioRef.current?.pause()
     if (audioRef.current) audioRef.current.currentTime = 46
     setAudioPlaying(false)
@@ -373,7 +408,7 @@ function App() {
 
   const toggleAudio = async () => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio || recordingPlaying) return
     setAudioError('')
 
     if (audio.paused) {
@@ -438,8 +473,9 @@ function App() {
           type="button"
           className="sound-toggle"
           onClick={() => void toggleAudio()}
-          title={audioError || (audioPlaying ? 'Pause birthday music' : 'Play birthday music')}
-          aria-label={audioError || (audioPlaying ? 'Pause birthday music' : 'Play birthday music')}
+          disabled={recordingPlaying}
+          title={recordingPlaying ? 'Music is paused during the voice recording' : audioError || (audioPlaying ? 'Pause birthday music' : 'Play birthday music')}
+          aria-label={recordingPlaying ? 'Music is paused during the voice recording' : audioError || (audioPlaying ? 'Pause birthday music' : 'Play birthday music')}
           aria-pressed={audioPlaying}
         >
           {audioPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}
@@ -764,7 +800,10 @@ function App() {
                 <button
                   type="button"
                   className="envelope"
-                  onClick={() => setLetterOpened((opened) => !opened)}
+                  onClick={() => {
+                    if (letterOpened) stopLetterRecording()
+                    setLetterOpened(!letterOpened)
+                  }}
                   aria-expanded={letterOpened}
                   aria-label={letterOpened ? 'Close personal letter' : 'Open personal letter'}
                 >
@@ -787,6 +826,42 @@ function App() {
                 <p className="letter-hint" aria-live="polite">
                   {letterOpened ? 'Tap the envelope to close your letter.' : 'Tap the envelope to open your letter.'}
                 </p>
+                {letterOpened && (
+                  <section className="letter-recording" aria-label="Personal voice recording">
+                    <p className="eyebrow">A VOICE NOTE FOR YOU</p>
+                    <audio
+                      ref={letterRecordingRef}
+                      controls
+                      preload="metadata"
+                      src={birthdayConfig.audio.letterRecording.src}
+                      aria-label="Play the personal voice recording"
+                      onPlay={() => {
+                        const music = audioRef.current
+                        if (!recordingSessionStartedRef.current) {
+                          resumeMusicAfterRecordingRef.current = Boolean(music && !music.paused)
+                          recordingSessionStartedRef.current = true
+                        }
+                        music?.pause()
+                        setAudioError('')
+                        setRecordingError('')
+                        setRecordingPlaying(true)
+                      }}
+                      onPause={() => setRecordingPlaying(false)}
+                      onEnded={() => {
+                        setRecordingPlaying(false)
+                        resumeMusicAfterRecording()
+                      }}
+                      onError={() => {
+                        setRecordingPlaying(false)
+                        setRecordingError('The voice recording could not be loaded.')
+                        resumeMusicAfterRecording()
+                      }}
+                    >
+                      Your browser does not support audio playback.
+                    </audio>
+                    {recordingError && <p className="recording-error" role="status">{recordingError}</p>}
+                  </section>
+                )}
               </div>
             )}
 

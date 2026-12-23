@@ -416,6 +416,10 @@ button:disabled { cursor: not-allowed !important; opacity: 0.46; }
 .letter-paper p { margin: 0; color: #50364e; font-family: 'Segoe Print', 'Bradley Hand', cursive; font-size: clamp(0.78rem, 1.5vw, 0.95rem); line-height: 1.7; white-space: pre-wrap; }
 .letter-paper span { display: block; margin-top: 1rem; color: #9c3d79; font-family: 'Segoe Print', 'Bradley Hand', cursive; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; }
 .letter-hint { margin: 0.7rem 0 0; color: #d9c3e8; font-size: 0.72rem; }
+.letter-recording { width: min(100%, 39rem); margin-top: 1.4rem; }
+.letter-recording .eyebrow { margin-bottom: 0.55rem; }
+.letter-recording audio { display: block; width: 100%; }
+.recording-error { margin: 0.5rem 0 0; color: #ffc2d2; font-size: 0.72rem; }
 
 .final-experience { display: flex; width: 100%; flex-direction: column; align-items: center; text-align: center; }
 .final-experience > .screen-description { margin: 0.8rem 0 0.6rem; }

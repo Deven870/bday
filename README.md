@@ -55,6 +55,7 @@ Continue/Back controls and a Home/reset button navigate without reloading. The P
 
 - All 32 personal JPEGs in `public/gallery/` remain mapped by `src/data/gallery.ts`. Captions stay editable placeholders because the supplied filenames do not describe the memories. Photos use `object-fit: contain`; the viewer supports previous/next, keyboard, and touch navigation.
 - Both MP3 tracks remain in `public/`. Anjaana Anjaani Ki Kahani is the only track exposed in the player and attempts to autoplay from the beginning; use the header sound button if the browser blocks autoplay. Tumse Hi Tumse remains in the audio configuration but is not exposed in the player.
+- The personal voice recording in `public/WhatsApp Audio 2026-12-23 at 23.01.16.mp3` (converted from the supplied MP4 for browser compatibility) appears below the opened letter. Playing it pauses the birthday music, which resumes when the recording ends if it was playing beforehand.
 - The supplied confetti GIF and star/clover/heart effects are reused.
 - Anime Universe now has four duo cards, each with two supplied GIFs: Shinchan/Baymax, Asta/Gojo-Geto, Nezuko/Zenitsu, and Denki Kaminari/Taro Sakamoto. Selecting a character in a card shows their birthday message. Yuno, Noelle, Levi, Isagi, Bachira, Nagi, and Ichigo remain available as message-only choices because matching animated art was not supplied.
 - The Final Surprise shows the supplied Baymax GIF and the added `rihitk.gif` silhouette alongside the existing birthday message and controls.
